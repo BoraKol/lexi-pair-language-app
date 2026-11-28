@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="./public/favicon.svg" alt="LexiPair green spiral icon" width="88" height="88" />
+
 # LexiPair
 
 **Structured Language Learning & Goal-Aligned Peer Practice Studio**
@@ -86,7 +88,7 @@ lexipair/
 │   ├── App.tsx                   # Thin composition root with React.lazy + Suspense code splitting
 │   ├── main.tsx                  # React 19 StrictMode entrypoint
 │   └── index.css                 # Tailwind CSS v4 tokens & high-contrast dark theme mappings
-├── public/theme-init.js          # External anti-FOUC theme boot script (enables strict CSP)
+├── public/                       # Static icon assets (favicon.svg, logo-mark.svg, PNGs, manifest) & theme-init.js
 ├── firestore.rules               # Default-deny Cloud Firestore security rules
 ├── storage.rules                 # Default-deny Firebase Storage security rules (owner-only, 5MB, MIME allowlist)
 ├── tests/                        # Security rules & backend validation/signer/rate-limiter test suites

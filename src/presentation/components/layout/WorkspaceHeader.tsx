@@ -4,6 +4,7 @@ import type { DailyGoalProgress, StudyStreakStats } from '../../../domain/engine
 import type { ThemeMode } from '../../../domain/engine/theme';
 import type { AppTab, CefrLevel, GoalPatch, LearningGoal, UiLang, UserState } from '../../../domain/types/language';
 import { GOAL_LABELS, UI_COPY } from '../../i18n/uiCopy';
+import { BrandIcon } from '../common/BrandIcon';
 import { LanguageSwitcher } from '../common/LanguageSwitcher';
 import { ThemeToggleButton } from '../common/ThemeToggleButton';
 import { HeaderDailyGoalRing } from '../profile/HeaderDailyGoalRing';
@@ -76,9 +77,10 @@ export function WorkspaceHeader({
         <button
           type="button"
           onClick={() => onNavigateTab('learn')}
-          className="font-serif text-lg sm:text-xl font-bold tracking-tight text-[#111827] whitespace-nowrap shrink-0 cursor-pointer"
+          className="inline-flex items-center gap-2 sm:gap-2.5 font-serif text-lg sm:text-xl font-bold tracking-tight text-[#111827] whitespace-nowrap shrink-0 cursor-pointer"
         >
-          LexiPair
+          <BrandIcon size={28} className="h-6 w-6 sm:h-7 sm:w-7" />
+          <span>LexiPair</span>
         </button>
 
         <nav

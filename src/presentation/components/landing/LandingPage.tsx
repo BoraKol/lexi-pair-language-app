@@ -6,6 +6,7 @@ import type { ThemeMode } from '../../../domain/engine/theme';
 import type { CefrLevel, GoalPatch, LangCode, LearningGoal, UiLang } from '../../../domain/types/language';
 import { HERO_STUDIO_IMAGE, LANDING_CORRECTION_SAMPLES } from '../../../infrastructure/data/demoCommunityData';
 import { GOAL_LABELS, LANGUAGE_META, LEVEL_LABELS, UI_COPY, getLangDisplayName } from '../../i18n/uiCopy';
+import { BrandIcon } from '../common/BrandIcon';
 import { InlineDiffView } from '../common/InlineDiffView';
 import { LanguageSwitcher } from '../common/LanguageSwitcher';
 import { ThemeToggleButton } from '../common/ThemeToggleButton';
@@ -61,9 +62,10 @@ export function LandingPage({
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 sm:gap-8 px-4 py-3.5 sm:px-8 sm:py-4">
           <a
             href="#top"
-            className="font-serif text-xl font-bold tracking-tight text-[#111827] whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-2.5 font-serif text-xl font-bold tracking-tight text-[#111827] whitespace-nowrap shrink-0"
           >
-            LexiPair
+            <BrandIcon size={30} className="h-7 w-7 sm:h-[30px] sm:w-[30px]" />
+            <span>LexiPair</span>
           </a>
 
           <nav
@@ -363,7 +365,10 @@ export function LandingPage({
 
       <footer className="border-t border-[#E7E5E0] bg-[#FAF9F6] pb-[env(safe-area-inset-bottom)]">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-6 text-xs text-[#4B5563] sm:px-8">
-          <span className="font-serif text-sm font-semibold text-[#111827]">LexiPair</span>
+          <span className="inline-flex items-center gap-2 font-serif text-sm font-semibold text-[#111827]">
+            <BrandIcon size={20} className="h-5 w-5" />
+            <span>LexiPair</span>
+          </span>
           <span>
             {uiLang === 'tr'
               ? 'Türkçe · English · Deutsch · Русский · Yapılandırılmış Dil Öğrenme Stüdyosu'

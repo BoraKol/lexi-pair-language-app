@@ -1,0 +1,27 @@
+{
+  "name": "LexiPair — Structured Language Learning Studio",
+  "short_name": "LexiPair",
+  "description": "Structured CEFR A1-B1 language learning, inline sentence corrections, spaced repetition, and goal-aligned practice rooms.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FAF9F6",
+  "theme_color": "#0F766E",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

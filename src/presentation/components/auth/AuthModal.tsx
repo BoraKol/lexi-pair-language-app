@@ -5,6 +5,7 @@ import { useEscapeKey } from '../../../application/hooks/useEscapeKey';
 import { appServices } from '../../../application/services/appContainer';
 import type { UiLang } from '../../../domain/types/language';
 import { UI_COPY } from '../../i18n/uiCopy';
+import { BrandIcon } from '../common/BrandIcon';
 
 interface AuthModalProps {
   isOpen: boolean;
@@ -157,6 +158,11 @@ export function AuthModal({
         >
           <X className="h-4 w-4" aria-hidden="true" />
         </button>
+
+        <div className="mb-3 flex items-center gap-2.5">
+          <BrandIcon size={32} className="h-8 w-8" />
+          <span className="font-serif text-base font-bold tracking-tight text-[#111827]">LexiPair</span>
+        </div>
 
         <h2 id="auth-modal-title" className="pr-8 font-serif text-2xl font-semibold text-[#111827]">
           {mode === 'login' ? copy.titleLogin : copy.titleSignup}
