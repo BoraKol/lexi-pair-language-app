@@ -1,0 +1,300 @@
+@import "tailwindcss";
+
+@theme {
+  --font-serif: "Playfair Display", Georgia, serif;
+  --font-sans: "Manrope", system-ui, -apple-system, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+  --color-alabaster: #FAF9F6;
+  --color-studio-border: #E7E5E0;
+  --color-studio-teal: #0F766E;
+  --color-studio-teal-dark: #115E59;
+  --color-studio-ochre: #D97706;
+  --color-studio-ink: #111827;
+  --color-studio-slate: #4B5563;
+}
+
+:root {
+  color-scheme: light;
+  --surface-canvas: #FAF9F6;
+  --surface-canvas-translucent: rgba(250, 249, 246, 0.95);
+  --surface-card: #FFFFFF;
+  --surface-subtle: #FAF9F6;
+  --surface-elevated: #F3F2EE;
+  --surface-border: #E7E5E0;
+  --surface-border-strong: #D1D5DB;
+  --ink-primary: #111827;
+  --ink-secondary: #4B5563;
+  --ink-muted: #6B7280;
+  --ink-faint: #9CA3AF;
+  --accent-teal: #0F766E;
+  --accent-teal-hover: #115E59;
+  --accent-teal-text: #0F766E;
+  --accent-ochre: #D97706;
+  --accent-ochre-text: #B45309;
+  --tint-ochre-bg: #FFFBEB;
+  --tint-ochre-border: #FDE68A;
+  --tint-error-bg: #FEF2F2;
+  --tint-error-border: rgba(185, 28, 28, 0.3);
+  --tint-error-text: #B91C1C;
+  --tint-success-bg: #ECFDF5;
+  --tint-success-border: rgba(4, 120, 87, 0.3);
+  --tint-success-text: #047857;
+  --chart-grid: #E7E5E0;
+  --chart-axis: #4B5563;
+  --chart-label: #111827;
+  --chart-track: #E7E5E0;
+  --chart-cursor: #FAF9F6;
+}
+
+html.dark {
+  color-scheme: dark;
+  --surface-canvas: #0D1211;
+  --surface-canvas-translucent: rgba(13, 18, 17, 0.94);
+  --surface-card: #151D1B;
+  --surface-subtle: #1B2523;
+  --surface-elevated: #222F2C;
+  --surface-border: #283633;
+  --surface-border-strong: #394C47;
+  --ink-primary: #F3F5F4;
+  --ink-secondary: #B7C4C0;
+  --ink-muted: #93A39E;
+  --ink-faint: #758782;
+  --accent-teal: #0F766E;
+  --accent-teal-hover: #14B8A6;
+  --accent-teal-text: #2DD4BF;
+  --accent-ochre: #F59E0B;
+  --accent-ochre-text: #FBBF24;
+  --tint-ochre-bg: #2A2112;
+  --tint-ochre-border: #614718;
+  --tint-error-bg: #2D1618;
+  --tint-error-border: rgba(252, 165, 165, 0.3);
+  --tint-error-text: #FCA5A5;
+  --tint-success-bg: #0F2B23;
+  --tint-success-border: rgba(110, 231, 183, 0.3);
+  --tint-success-text: #6EE7B7;
+  --chart-grid: #31423E;
+  --chart-axis: #B7C4C0;
+  --chart-label: #F3F5F4;
+  --chart-track: #283633;
+  --chart-cursor: #1B2523;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: var(--surface-canvas);
+    color: var(--ink-primary);
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--surface-canvas);
+    color: var(--ink-primary);
+  }
+
+  h1, h2, .font-editorial {
+    font-family: var(--font-serif);
+    text-wrap: balance;
+  }
+
+  button, a, input, select, textarea {
+    outline-color: var(--accent-teal-text);
+  }
+}
+
+/* High-contrast Night Study Studio mappings driven by CSS variables */
+html.dark .bg-\[\#FAF9F6\] {
+  background-color: var(--surface-canvas);
+}
+
+html.dark .bg-\[\#FAF9F6\]\/95 {
+  background-color: var(--surface-canvas-translucent);
+}
+
+html.dark .bg-white {
+  background-color: var(--surface-card);
+}
+
+html.dark .bg-white\/90 {
+  background-color: rgba(21, 29, 27, 0.92);
+}
+
+html.dark .bg-\[\#E7E5E0\] {
+  background-color: var(--surface-border);
+}
+
+html.dark .border-\[\#E7E5E0\] {
+  border-color: var(--surface-border);
+}
+
+html.dark .divide-\[\#E7E5E0\] > :not(:last-child) {
+  border-color: var(--surface-border);
+}
+
+html.dark .text-\[\#111827\] {
+  color: var(--ink-primary);
+}
+
+html.dark .text-\[\#4B5563\] {
+  color: var(--ink-secondary);
+}
+
+html.dark .text-\[\#6B7280\] {
+  color: var(--ink-muted);
+}
+
+html.dark .text-\[\#9CA3AF\] {
+  color: var(--ink-faint);
+}
+
+html.dark .text-\[\#D1D5DB\] {
+  color: var(--surface-border-strong);
+}
+
+html.dark .text-\[\#0F766E\] {
+  color: var(--accent-teal-text);
+}
+
+html.dark .text-\[\#D97706\] {
+  color: var(--accent-ochre);
+}
+
+html.dark .text-\[\#B45309\] {
+  color: var(--accent-ochre-text);
+}
+
+html.dark .bg-\[\#FFFBEB\] {
+  background-color: var(--tint-ochre-bg);
+}
+
+html.dark .border-\[\#FDE68A\] {
+  border-color: var(--tint-ochre-border);
+}
+
+html.dark .bg-\[\#FEF2F2\] {
+  background-color: var(--tint-error-bg);
+}
+
+html.dark .text-\[\#B91C1C\] {
+  color: var(--tint-error-text);
+}
+
+html.dark .bg-\[\#ECFDF5\] {
+  background-color: var(--tint-success-bg);
+}
+
+html.dark .text-\[\#047857\] {
+  color: var(--tint-success-text);
+}
+
+html.dark .hover\:text-\[\#111827\]:hover {
+  color: var(--ink-primary);
+}
+
+html.dark .hover\:bg-\[\#FAF9F6\]:hover {
+  background-color: var(--surface-subtle);
+}
+
+html.dark .hover\:bg-\[\#FEF2F2\]:hover {
+  background-color: var(--tint-error-bg);
+}
+
+html.dark .hover\:bg-\[\#FEE2E2\]:hover {
+  background-color: #3D1D20;
+}
+
+html.dark .hover\:bg-\[\#FEF3C7\]:hover {
+  background-color: #3B2D16;
+}
+
+html.dark .hover\:bg-\[\#D1FAE5\]:hover {
+  background-color: #153A30;
+}
+
+html.dark input,
+html.dark select,
+html.dark textarea {
+  background-color: var(--surface-subtle);
+  color: var(--ink-primary);
+  border-color: var(--surface-border);
+}
+
+html.dark input::placeholder,
+html.dark textarea::placeholder {
+  color: var(--ink-faint);
+}
+
+html.dark option {
+  background-color: var(--surface-card);
+  color: var(--ink-primary);
+}
+
+/* Recharts dark mode contrast alignment */
+html.dark .recharts-cartesian-grid line {
+  stroke: var(--chart-grid) !important;
+}
+
+html.dark .recharts-cartesian-axis-line {
+  stroke: var(--chart-grid) !important;
+}
+
+html.dark .recharts-cartesian-axis-tick-value,
+html.dark .recharts-cartesian-axis-tick-value tspan,
+html.dark .recharts-polar-radius-axis-tick-value,
+html.dark .recharts-polar-radius-axis-tick-value tspan {
+  fill: var(--chart-axis) !important;
+}
+
+html.dark .recharts-polar-angle-axis-tick-value,
+html.dark .recharts-polar-angle-axis-tick-value tspan {
+  fill: var(--chart-label) !important;
+}
+
+html.dark .recharts-polar-grid-concentric-polygon,
+html.dark .recharts-polar-grid-angle line {
+  stroke: var(--chart-grid) !important;
+}
+
+html.dark .recharts-radar-polygon path,
+html.dark .recharts-radar-polygon polygon {
+  stroke: #2DD4BF;
+  fill: #14B8A6;
+}
+
+html.dark .recharts-bar-rectangle path {
+  fill: #14B8A6;
+}
+
+html.dark .recharts-area-curve {
+  stroke: #2DD4BF;
+}
+
+html.dark .recharts-line-curve[stroke="#0F766E"] {
+  stroke: #2DD4BF;
+}
+
+html.dark .recharts-tooltip-cursor {
+  fill: rgba(255, 255, 255, 0.04);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

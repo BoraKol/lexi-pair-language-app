@@ -1,0 +1,26 @@
+# Dependencies
+node_modules/
+
+# Build & Runtime Outputs
+build/
+dist/
+coverage/
+.vercel/
+
+# Environment & Secrets (NEVER commit secrets or Firebase service accounts)
+.env
+.env.*
+!.env.example
+*service-account*.json
+firebase-adminsdk-*.json
+
+# Logs & OS Files
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+
+# Editor / IDE
+.vscode/*
+!.vscode/extensions.json
+.idea/

@@ -1,0 +1,425 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core Primitives
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidLang(lang) {
+      return lang is string && lang in ['tr', 'en', 'de', 'ru'];
+    }
+
+    function isValidLevel(level) {
+      return level is string && level in ['A1', 'A2', 'B1'];
+    }
+
+    function isValidGoal(goal) {
+      return goal is string && goal in ['daily', 'career', 'travel', 'academic'];
+    }
+
+    // Entity Validators (Pillar 2: Validation Blueprints)
+    function isValidUserProfile(data) {
+      return data.keys().hasAll([
+          'uid',
+          'displayName',
+          'nativeLang',
+          'targetLang',
+          'level',
+          'goal',
+          'completedUnits',
+          'quizHistory',
+          'savedNotes',
+          'correctionsGiven',
+          'correctionsReceived',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid',
+          'displayName',
+          'nativeLang',
+          'targetLang',
+          'level',
+          'goal',
+          'completedUnits',
+          'quizHistory',
+          'savedNotes',
+          'correctionsGiven',
+          'correctionsReceived',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.uid is string && data.uid == request.auth.uid && isValidId(data.uid)
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80
+        && isValidLang(data.nativeLang)
+        && isValidLang(data.targetLang)
+        && isValidLevel(data.level)
+        && isValidGoal(data.goal)
+        && data.completedUnits is list && data.completedUnits.size() <= 50
+        && (data.completedUnits.size() == 0 || (data.completedUnits[0] is string && data.completedUnits[0].size() <= 64))
+        && data.quizHistory is list && data.quizHistory.size() <= 100
+        && (data.quizHistory.size() == 0 || data.quizHistory[0] is map)
+        && data.savedNotes is list && data.savedNotes.size() <= 200
+        && (data.savedNotes.size() == 0 || data.savedNotes[0] is map)
+        && data.correctionsGiven is int && data.correctionsGiven >= 0 && data.correctionsGiven <= 100000
+        && data.correctionsReceived is int && data.correctionsReceived >= 0 && data.correctionsReceived <= 100000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPublicPeer(data) {
+      return data.keys().hasAll([
+          'uid',
+          'displayName',
+          'nativeLang',
+          'targetLang',
+          'level',
+          'goal',
+          'isPublic',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid',
+          'displayName',
+          'city',
+          'nativeLang',
+          'targetLang',
+          'level',
+          'goal',
+          'bio',
+          'activeUnitId',
+          'isPublic',
+          'updatedAt'
+        ])
+        && data.uid is string && data.uid == request.auth.uid && isValidId(data.uid)
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80
+        && (!('city' in data) || (data.city is string && data.city.size() <= 60))
+        && isValidLang(data.nativeLang)
+        && isValidLang(data.targetLang)
+        && isValidLevel(data.level)
+        && isValidGoal(data.goal)
+        && (!('bio' in data) || (data.bio is string && data.bio.size() <= 240))
+        && (!('activeUnitId' in data) || (data.activeUnitId is string && data.activeUnitId.size() <= 64))
+        && data.isPublic is bool
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPracticeRoom(data) {
+      return data.keys().hasAll([
+          'creatorId',
+          'participantIds',
+          'targetLang',
+          'unitId',
+          'status',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'creatorId',
+          'participantIds',
+          'targetLang',
+          'unitId',
+          'status',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.creatorId is string && isValidId(data.creatorId)
+        && data.participantIds is list
+        && data.participantIds.size() >= 1 && data.participantIds.size() <= 2
+        && data.participantIds[0] is string && isValidId(data.participantIds[0])
+        && isValidLang(data.targetLang)
+        && data.unitId is string && data.unitId.size() >= 1 && data.unitId.size() <= 64
+        && data.status is string && data.status in ['active', 'archived']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidInlineCorrection(corr) {
+      return corr is map
+        && corr.keys().hasAll(['original', 'corrected', 'explanation', 'authorName'])
+        && corr.keys().hasOnly(['original', 'corrected', 'explanation', 'authorName', 'authorId'])
+        && corr.original is string && corr.original.size() >= 1 && corr.original.size() <= 1200
+        && corr.corrected is string && corr.corrected.size() >= 1 && corr.corrected.size() <= 1200
+        && corr.explanation is string && corr.explanation.size() >= 1 && corr.explanation.size() <= 600
+        && corr.authorName is string && corr.authorName.size() >= 1 && corr.authorName.size() <= 80
+        && (!('authorId' in corr) || (corr.authorId is string && isValidId(corr.authorId)));
+    }
+
+    function isValidPracticeMessage(data, roomId) {
+      return data.keys().hasAll(['roomId', 'participantIds', 'senderId', 'senderName', 'text', 'createdAt'])
+        && data.keys().hasOnly(['roomId', 'participantIds', 'senderId', 'senderName', 'text', 'transliteration', 'correction', 'createdAt'])
+        && data.roomId is string && data.roomId == roomId
+        && data.participantIds is list && data.participantIds.size() >= 1 && data.participantIds.size() <= 2
+        && data.participantIds[0] is string && isValidId(data.participantIds[0])
+        && data.senderId is string && isValidId(data.senderId)
+        && data.senderName is string && data.senderName.size() >= 1 && data.senderName.size() <= 80
+        && data.text is string && data.text.size() >= 1 && data.text.size() <= 1200
+        && (!('transliteration' in data) || (data.transliteration is string && data.transliteration.size() <= 1200))
+        && (!('correction' in data) || data.correction == null || isValidInlineCorrection(data.correction))
+        && data.createdAt is timestamp;
+    }
+
+    function isValidCommunityPost(data) {
+      return data.keys().hasAll([
+          'authorId',
+          'authorName',
+          'authorNativeLang',
+          'targetLang',
+          'unitId',
+          'unitTitle',
+          'promptText',
+          'body',
+          'visibility',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'authorId',
+          'authorName',
+          'authorNativeLang',
+          'targetLang',
+          'unitId',
+          'unitTitle',
+          'promptText',
+          'body',
+          'visibility',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.authorId is string && isValidId(data.authorId)
+        && data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 80
+        && isValidLang(data.authorNativeLang)
+        && isValidLang(data.targetLang)
+        && data.unitId is string && data.unitId.size() >= 1 && data.unitId.size() <= 64
+        && data.unitTitle is string && data.unitTitle.size() >= 1 && data.unitTitle.size() <= 140
+        && data.promptText is string && data.promptText.size() >= 1 && data.promptText.size() <= 400
+        && data.body is string && data.body.size() >= 5 && data.body.size() <= 1500
+        && data.visibility is string && data.visibility == 'public'
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCommunityCorrection(data, postId) {
+      return data.keys().hasAll([
+          'postId',
+          'authorId',
+          'authorName',
+          'originalText',
+          'correctedText',
+          'explanation',
+          'isAi',
+          'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'postId',
+          'authorId',
+          'authorName',
+          'originalText',
+          'correctedText',
+          'explanation',
+          'isAi',
+          'createdAt'
+        ])
+        && data.postId is string && data.postId == postId
+        && data.authorId is string && data.authorId == request.auth.uid && isValidId(data.authorId)
+        && data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 80
+        && data.originalText is string && data.originalText.size() >= 1 && data.originalText.size() <= 1500
+        && data.correctedText is string && data.correctedText.size() >= 1 && data.correctedText.size() <= 1500
+        && data.explanation is string && data.explanation.size() >= 1 && data.explanation.size() <= 600
+        && data.isAi is bool
+        && data.createdAt is timestamp;
+    }
+
+    // 1. Private User Profile (Pillar 6: PII & Progress Isolation)
+    match /users/{uid} {
+      allow get: if isSignedIn() && isValidId(uid) && isOwner(uid);
+      allow list: if false;
+      allow create: if isSignedIn()
+        && isValidId(uid)
+        && isOwner(uid)
+        && isValidUserProfile(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isSignedIn()
+        && isValidId(uid)
+        && isOwner(uid)
+        && isValidUserProfile(incoming())
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName',
+          'nativeLang',
+          'targetLang',
+          'level',
+          'goal',
+          'completedUnits',
+          'quizHistory',
+          'savedNotes',
+          'correctionsGiven',
+          'correctionsReceived',
+          'updatedAt'
+        ]);
+      allow delete: if isSignedIn() && isValidId(uid) && isOwner(uid);
+    }
+
+    // 2. Public Peer Discovery (Non-PII Split Collection)
+    match /publicPeers/{uid} {
+      allow get: if isSignedIn() && isValidId(uid) && (existing().isPublic == true || isOwner(uid));
+      allow list: if isSignedIn() && existing().isPublic == true;
+      allow create: if isSignedIn()
+        && isValidId(uid)
+        && isOwner(uid)
+        && isValidPublicPeer(incoming())
+        && incoming().updatedAt == request.time;
+      allow update: if isSignedIn()
+        && isValidId(uid)
+        && isOwner(uid)
+        && isValidPublicPeer(incoming())
+        && incoming().uid == existing().uid
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName',
+          'city',
+          'nativeLang',
+          'targetLang',
+          'level',
+          'goal',
+          'bio',
+          'activeUnitId',
+          'isPublic',
+          'updatedAt'
+        ]);
+      allow delete: if isSignedIn() && isValidId(uid) && isOwner(uid);
+    }
+
+    // 3. Topic-Anchored Practice Rooms & Real-Time Messages
+    match /practiceRooms/{roomId} {
+      allow get: if isSignedIn() && isValidId(roomId) && (request.auth.uid in existing().participantIds);
+      allow list: if isSignedIn() && (request.auth.uid in existing().participantIds);
+      allow create: if isSignedIn()
+        && isValidId(roomId)
+        && isValidPracticeRoom(incoming())
+        && incoming().creatorId == request.auth.uid
+        && (request.auth.uid in incoming().participantIds)
+        && incoming().status == 'active'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isSignedIn()
+        && isValidId(roomId)
+        && isValidPracticeRoom(incoming())
+        && (request.auth.uid in existing().participantIds)
+        && existing().status != 'archived'
+        && incoming().creatorId == existing().creatorId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          incoming().diff(existing()).affectedKeys().hasOnly(['unitId', 'targetLang', 'updatedAt'])
+          ||
+          (incoming().status == 'archived' && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']))
+        );
+      allow delete: if false;
+
+      // Subcollection: Messages gated by Master Gate on parent PracticeRoom
+      match /messages/{messageId} {
+        function parentRoom() {
+          return get(/databases/$(database)/documents/practiceRooms/$(roomId)).data;
+        }
+        function isRoomParticipant() {
+          return exists(/databases/$(database)/documents/practiceRooms/$(roomId))
+            && (request.auth.uid in parentRoom().participantIds);
+        }
+
+        allow get: if isSignedIn() && isValidId(roomId) && isValidId(messageId) && isRoomParticipant();
+        // O(1) secure list query without get() lookups inside allow list
+        allow list: if isSignedIn()
+          && isValidId(roomId)
+          && existing().roomId == roomId
+          && (request.auth.uid in existing().participantIds);
+        allow create: if isSignedIn()
+          && isValidId(roomId)
+          && isValidId(messageId)
+          && isValidPracticeMessage(incoming(), roomId)
+          && incoming().senderId == request.auth.uid
+          && incoming().createdAt == request.time
+          && isRoomParticipant()
+          && incoming().participantIds == parentRoom().participantIds
+          && parentRoom().status == 'active';
+        allow update: if isSignedIn()
+          && isValidId(roomId)
+          && isValidId(messageId)
+          && isValidPracticeMessage(incoming(), roomId)
+          && incoming().roomId == existing().roomId
+          && incoming().participantIds == existing().participantIds
+          && incoming().senderId == existing().senderId
+          && incoming().senderName == existing().senderName
+          && incoming().text == existing().text
+          && incoming().createdAt == existing().createdAt
+          && incoming().diff(existing()).affectedKeys().hasOnly(['correction'])
+          && isRoomParticipant()
+          && parentRoom().status == 'active';
+        allow delete: if false;
+      }
+    }
+
+    // 4. Community Writing Posts & Inline Corrections
+    match /communityPosts/{postId} {
+      allow get: if isSignedIn() && isValidId(postId) && existing().visibility == 'public';
+      allow list: if isSignedIn() && existing().visibility == 'public';
+      allow create: if isSignedIn()
+        && isValidId(postId)
+        && isValidCommunityPost(incoming())
+        && incoming().authorId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isSignedIn()
+        && isValidId(postId)
+        && isValidCommunityPost(incoming())
+        && existing().authorId == request.auth.uid
+        && incoming().authorId == existing().authorId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['body', 'updatedAt']);
+      allow delete: if isSignedIn() && isValidId(postId) && existing().authorId == request.auth.uid;
+
+      match /corrections/{correctionId} {
+        allow get: if isSignedIn() && isValidId(postId) && isValidId(correctionId);
+        allow list: if isSignedIn() && isValidId(postId) && existing().postId == postId;
+        allow create: if isSignedIn()
+          && isValidId(postId)
+          && isValidId(correctionId)
+          && isValidCommunityCorrection(incoming(), postId)
+          && incoming().createdAt == request.time
+          && exists(/databases/$(database)/documents/communityPosts/$(postId));
+        allow update: if false;
+        allow delete: if isSignedIn()
+          && isValidId(postId)
+          && isValidId(correctionId)
+          && existing().authorId == request.auth.uid;
+      }
+    }
+  }
+}
