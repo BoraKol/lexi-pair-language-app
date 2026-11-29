@@ -292,7 +292,7 @@ export function PracticeRoom({
 
     setSending(true);
     try {
-      const historyPayload = [...messages, selfMsg].slice(-8).map((m) => ({
+      const historyPayload = messages.slice(-8).map((m) => ({
         sender: m.isSelf ? 'Learner' : peer.displayName,
         text: m.text,
       }));
