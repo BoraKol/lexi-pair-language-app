@@ -1,5 +1,5 @@
 import { GoogleGenAI } from '@google/genai';
-import { getServerEnv } from '../config/env';
+import { getServerEnv } from '../config/env.js';
 
 let cachedKey: string | null = null;
 let cachedClient: GoogleGenAI | null = null;

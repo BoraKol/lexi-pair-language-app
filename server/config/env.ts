@@ -17,19 +17,24 @@ export interface ServerEnv {
 const DEFAULT_GEMINI_MODEL = 'gemini-3-flash-preview';
 const PLACEHOLDER_KEYS = new Set(['', 'MY_GEMINI_API_KEY', 'YOUR_GEMINI_API_KEY']);
 
+function stripWrappingQuotes(raw: string | undefined): string {
+  if (!raw) return '';
+  return raw.trim().replace(/^["']|["']$/g, '').trim();
+}
+
 function normalizePrivateKey(raw: string | undefined): string {
   if (!raw) return '';
-  return raw.trim().replace(/^["']|["']$/g, '').replace(/\\n/g, '\n');
+  return stripWrappingQuotes(raw).replace(/\\n/g, '\n');
 }
 
 export function getServerEnv(env: NodeJS.ProcessEnv = process.env): ServerEnv {
-  const rawApiKey = (env.GEMINI_API_KEY || '').trim();
+  const rawApiKey = stripWrappingQuotes(env.GEMINI_API_KEY);
   const geminiApiKey = PLACEHOLDER_KEYS.has(rawApiKey) ? null : rawApiKey;
-  const geminiModel = (env.GEMINI_MODEL || DEFAULT_GEMINI_MODEL).trim() || DEFAULT_GEMINI_MODEL;
+  const geminiModel = stripWrappingQuotes(env.GEMINI_MODEL) || DEFAULT_GEMINI_MODEL;
 
-  const projectId = (env.FIREBASE_PROJECT_ID || '').trim();
-  const bucket = (env.FIREBASE_STORAGE_BUCKET || '').trim();
-  const clientEmail = (env.FIREBASE_CLIENT_EMAIL || '').trim();
+  const projectId = stripWrappingQuotes(env.FIREBASE_PROJECT_ID);
+  const bucket = stripWrappingQuotes(env.FIREBASE_STORAGE_BUCKET);
+  const clientEmail = stripWrappingQuotes(env.FIREBASE_CLIENT_EMAIL);
   const privateKey = normalizePrivateKey(env.FIREBASE_PRIVATE_KEY);
 
   const firebaseStorage: PrivateFirebaseStorageConfig | null =
@@ -40,7 +45,7 @@ export function getServerEnv(env: NodeJS.ProcessEnv = process.env): ServerEnv {
   return {
     geminiApiKey,
     geminiModel,
-    allowedOrigin: (env.ALLOWED_ORIGIN || '').trim(),
+    allowedOrigin: stripWrappingQuotes(env.ALLOWED_ORIGIN),
     port: Number(env.PORT) || 3000,
     isProduction: env.NODE_ENV === 'production',
     firebaseStorage,

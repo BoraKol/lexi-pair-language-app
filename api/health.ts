@@ -1,5 +1,5 @@
-import { getServerEnv } from '../server/config/env';
-import { createApiHandler } from '../server/http/vercelAdapter';
+import { getServerEnv } from '../server/config/env.js';
+import { createApiHandler } from '../server/http/vercelAdapter.js';
 
 export default createApiHandler({ method: 'GET', rateLimitPerMinute: 60 }, async () => {
   const env = getServerEnv();

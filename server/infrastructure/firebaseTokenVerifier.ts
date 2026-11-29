@@ -1,5 +1,5 @@
 import crypto from 'node:crypto';
-import { ApiError } from '../domain/errors';
+import { ApiError } from '../domain/errors.js';
 
 const GOOGLE_CERT_URL =
   'https://www.googleapis.com/robot/v1/metadata/x509/securetoken@system.gserviceaccount.com';

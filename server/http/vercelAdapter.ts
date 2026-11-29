@@ -1,7 +1,7 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { getServerEnv } from '../config/env';
-import { ApiError } from '../domain/errors';
-import { SlidingWindowRateLimiter } from './rateLimiter';
+import { getServerEnv } from '../config/env.js';
+import { ApiError } from '../domain/errors.js';
+import { SlidingWindowRateLimiter } from './rateLimiter.js';
 
 export interface ApiRequest extends IncomingMessage {
   body?: unknown;

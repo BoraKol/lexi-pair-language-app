@@ -1,8 +1,8 @@
-import { getServerEnv } from '../config/env';
-import { ApiError } from '../domain/errors';
-import { validateSignedUrlInput } from '../domain/validation';
-import { verifyFirebaseIdToken } from '../infrastructure/firebaseTokenVerifier';
-import { signGcsV4Url } from '../infrastructure/gcsSigner';
+import { getServerEnv } from '../config/env.js';
+import { ApiError } from '../domain/errors.js';
+import { validateSignedUrlInput } from '../domain/validation.js';
+import { verifyFirebaseIdToken } from '../infrastructure/firebaseTokenVerifier.js';
+import { signGcsV4Url } from '../infrastructure/gcsSigner.js';
 
 export interface PrivateSignedUrlResult {
   url: string;

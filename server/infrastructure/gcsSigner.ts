@@ -1,5 +1,5 @@
 import crypto from 'node:crypto';
-import type { PrivateFirebaseStorageConfig } from '../config/env';
+import type { PrivateFirebaseStorageConfig } from '../config/env.js';
 
 export interface GcsV4SignedUrlParams {
   config: PrivateFirebaseStorageConfig;

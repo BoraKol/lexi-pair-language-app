@@ -1,4 +1,4 @@
-import { ApiError } from './errors';
+import { ApiError } from './errors.js';
 
 export const SUPPORTED_LANGUAGES: Record<string, string> = {
   tr: 'Turkish',

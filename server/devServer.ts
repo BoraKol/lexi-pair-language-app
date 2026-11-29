@@ -2,11 +2,11 @@ import 'dotenv/config';
 import fs from 'node:fs';
 import path from 'node:path';
 import express, { type Request, type Response } from 'express';
-import healthHandler from '../api/health';
-import tutorReplyHandler from '../api/tutor/reply';
-import tutorFeedbackHandler from '../api/tutor/feedback';
-import storageSignedUrlHandler from '../api/storage/signed-url';
-import { getServerEnv } from './config/env';
+import healthHandler from '../api/health.js';
+import tutorReplyHandler from '../api/tutor/reply.js';
+import tutorFeedbackHandler from '../api/tutor/feedback.js';
+import storageSignedUrlHandler from '../api/storage/signed-url.js';
+import { getServerEnv } from './config/env.js';
 
 async function startDevServer(): Promise<void> {
   const { port, isProduction } = getServerEnv();

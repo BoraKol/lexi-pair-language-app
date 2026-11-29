@@ -1,11 +1,11 @@
 import { ThinkingLevel, Type } from '@google/genai';
-import { getServerEnv } from '../config/env';
-import { ApiError } from '../domain/errors';
+import { getServerEnv } from '../config/env.js';
+import { ApiError } from '../domain/errors.js';
 import {
   validateTutorReplyInput,
   validateWritingFeedbackInput,
-} from '../domain/validation';
-import { getGeminiClient } from '../infrastructure/geminiClient';
+} from '../domain/validation.js';
+import { getGeminiClient } from '../infrastructure/geminiClient.js';
 
 export interface TutorReplyResult {
   replyText: string;
