@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type FormEvent } from 'react';
+import { useMemo, useState, type FormEvent } from 'react';
 import {
   BookMarked,
   Layers,
@@ -6,10 +6,8 @@ import {
   RotateCcw,
   Search,
   Trash2,
-  Volume2,
 } from 'lucide-react';
 import { useNowTick } from '../../../application/hooks/useNowTick';
-import { appServices } from '../../../application/services/appContainer';
 import { FILTER_LANG_OPTIONS, LANG_CODES } from '../../../domain/constants/language';
 import { computeNotebookMastery } from '../../../domain/engine/analyticsEngine';
 import { countDueNotes, sortNotesForReview } from '../../../domain/engine/srsEngine';
@@ -47,10 +45,6 @@ export function NotebookReview({
   const [view, setView] = useState<'notes' | 'review'>(() =>
     openReviewTrigger > 0 ? 'review' : 'notes'
   );
-
-  useEffect(() => {
-    return () => appServices.speech.cancel();
-  }, []);
 
   const [filterLang, setFilterLang] = useState<'all' | LangCode>('all');
   const [search, setSearch] = useState('');
@@ -442,24 +436,14 @@ export function NotebookReview({
                         )}
                       </div>
 
-                      <div className="flex items-center gap-1 shrink-0">
-                        <button
-                          type="button"
-                          onClick={() => appServices.speech.speak(item.front, item.lang)}
-                          aria-label={`${UI_COPY[uiLang].learn.listen}: ${item.front}`}
-                          className="rounded-lg p-1.5 text-[#4B5563] hover:bg-[#FAF9F6] hover:text-[#0F766E] transition-colors cursor-pointer"
-                        >
-                          <Volume2 className="h-4 w-4" aria-hidden="true" />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => onDeleteNote(item.id)}
-                          aria-label={`${uiLang === 'tr' ? 'Sil' : 'Delete'}: ${item.front}`}
-                          className="rounded-lg p-1.5 text-[#9CA3AF] hover:bg-[#FEF2F2] hover:text-[#B91C1C] transition-colors cursor-pointer"
-                        >
-                          <Trash2 className="h-4 w-4" aria-hidden="true" />
-                        </button>
-                      </div>
+                      <button
+                        type="button"
+                        onClick={() => onDeleteNote(item.id)}
+                        aria-label={`${uiLang === 'tr' ? 'Sil' : 'Delete'}: ${item.front}`}
+                        className="rounded-lg p-1.5 text-[#9CA3AF] hover:bg-[#FEF2F2] hover:text-[#B91C1C] transition-colors shrink-0 cursor-pointer"
+                      >
+                        <Trash2 className="h-4 w-4" aria-hidden="true" />
+                      </button>
                     </div>
 
                     <p className="mt-2.5 text-sm font-medium text-[#111827]">{item.back}</p>
@@ -529,15 +513,6 @@ export function NotebookReview({
                     {activeCard.transliteration}
                   </p>
                 )}
-
-                <button
-                  type="button"
-                  onClick={() => appServices.speech.speak(activeCard.front, activeCard.lang)}
-                  className="mt-4 inline-flex items-center gap-1.5 rounded-lg border border-[#E7E5E0] bg-[#FAF9F6] px-3.5 py-1.5 text-xs font-semibold text-[#111827] hover:border-[#0F766E] hover:text-[#0F766E] transition-colors cursor-pointer"
-                >
-                  <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>{UI_COPY[uiLang].learn.listen}</span>
-                </button>
               </div>
 
               {!revealed ? (

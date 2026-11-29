@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
-import { Loader2, PenLine, Send, Sparkles, Volume2 } from 'lucide-react';
+import { Loader2, PenLine, Send, Sparkles } from 'lucide-react';
 import { toast } from 'sonner';
 import { appServices } from '../../../application/services/appContainer';
 import { FILTER_LANG_OPTIONS } from '../../../domain/constants/language';
@@ -61,7 +61,6 @@ export function CommunityFeed({
   useEffect(() => {
     return () => {
       feedbackAbortRef.current?.abort();
-      appServices.speech.cancel();
     };
   }, []);
 
@@ -277,34 +276,22 @@ export function CommunityFeed({
                 key={post.id}
                 className="rounded-2xl border border-[#E7E5E0] bg-white p-5 sm:p-6"
               >
-                <div className="flex flex-wrap items-start justify-between gap-3">
-                  <div className="min-w-0">
-                    <div className="flex flex-wrap items-center gap-2 text-xs text-[#4B5563]">
-                      <span className="font-semibold text-[#111827]">{post.authorName}</span>
-                      <span aria-hidden="true">·</span>
-                      <span>
-                        {uiLang === 'tr' ? 'Ana Dili' : 'Native'}:{' '}
-                        {LANGUAGE_META[post.authorNativeLang].shortCode}
-                      </span>
-                      <span aria-hidden="true">·</span>
-                      <span className="font-semibold text-[#0F766E]">
-                        {LANGUAGE_META[post.targetLang].nativeName}
-                      </span>
-                      <span aria-hidden="true">·</span>
-                      <span>{post.unitTitle}</span>
-                    </div>
-                    <p className="mt-1 text-xs text-[#4B5563]">{post.promptText}</p>
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-2 text-xs text-[#4B5563]">
+                    <span className="font-semibold text-[#111827]">{post.authorName}</span>
+                    <span aria-hidden="true">·</span>
+                    <span>
+                      {uiLang === 'tr' ? 'Ana Dili' : 'Native'}:{' '}
+                      {LANGUAGE_META[post.authorNativeLang].shortCode}
+                    </span>
+                    <span aria-hidden="true">·</span>
+                    <span className="font-semibold text-[#0F766E]">
+                      {LANGUAGE_META[post.targetLang].nativeName}
+                    </span>
+                    <span aria-hidden="true">·</span>
+                    <span>{post.unitTitle}</span>
                   </div>
-
-                  <button
-                    type="button"
-                    onClick={() => appServices.speech.speak(post.body, post.targetLang)}
-                    aria-label={`${UI_COPY[uiLang].learn.listen}: ${post.body}`}
-                    className="inline-flex items-center gap-1 rounded-lg border border-[#E7E5E0] bg-[#FAF9F6] px-2.5 py-1.5 text-xs font-medium text-[#111827] hover:border-[#0F766E] hover:text-[#0F766E] transition-colors cursor-pointer"
-                  >
-                    <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>{UI_COPY[uiLang].learn.listen}</span>
-                  </button>
+                  <p className="mt-1 text-xs text-[#4B5563]">{post.promptText}</p>
                 </div>
 
                 <p className="mt-4 break-words rounded-xl bg-[#FAF9F6] p-4 text-base leading-relaxed text-[#111827]">

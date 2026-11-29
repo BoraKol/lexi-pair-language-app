@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
+import { useCallback, useMemo, useState, type FormEvent } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
   ArrowLeft,
@@ -9,11 +9,9 @@ import {
   EyeOff,
   MessageSquareText,
   Send,
-  Volume2,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { useQuizSession } from '../../../application/hooks/useQuizSession';
-import { appServices } from '../../../application/services/appContainer';
 import { EASE_OUT_EXPO } from '../../../domain/constants/language';
 import type { SavedNote, UiLang, Unit, VocabItem } from '../../../domain/types/language';
 import { UI_COPY } from '../../i18n/uiCopy';
@@ -51,10 +49,6 @@ export function UnitPlayer({
   const [writingBody, setWritingBody] = useState('');
   const [writingError, setWritingError] = useState('');
   const [submittingWriting, setSubmittingWriting] = useState(false);
-
-  useEffect(() => {
-    return () => appServices.speech.cancel();
-  }, []);
 
   const savedPhraseSet = useMemo(() => {
     const set = new Set<string>();
@@ -99,17 +93,6 @@ export function UnitPlayer({
     onIncorrectAnswer: handleIncorrectQuizAnswer,
     onFinish: handleFinishQuiz,
   });
-
-  const handleSpeak = (text: string) => {
-    const ok = appServices.speech.speak(text, unit.lang);
-    if (!ok) {
-      toast.info(
-        uiLang === 'tr'
-          ? 'Bu cihazda sesli okuma özelliği desteklenmiyor.'
-          : 'Audio playback is not supported on this device.'
-      );
-    }
-  };
 
   const handleSubmitWriting = async (e: FormEvent) => {
     e.preventDefault();
@@ -234,27 +217,14 @@ export function UnitPlayer({
                   )}
                   <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2">
                     {pt.examples.map((ex, eIdx) => (
-                      <div
-                        key={eIdx}
-                        className="flex items-start justify-between gap-3 rounded-xl bg-[#FAF9F6] p-3.5"
-                      >
-                        <div className="min-w-0">
-                          <p className="text-sm font-semibold text-[#111827]">{ex.target}</p>
-                          {ex.transliteration && (
-                            <p className="mt-0.5 font-mono text-xs text-[#0F766E]">
-                              {ex.transliteration}
-                            </p>
-                          )}
-                          <p className="mt-1 text-xs text-[#4B5563]">{ex.translation[uiLang]}</p>
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() => handleSpeak(ex.target)}
-                          aria-label={`${copy.listen}: ${ex.target}`}
-                          className="rounded-lg p-2 text-[#4B5563] hover:bg-white hover:text-[#0F766E] transition-colors shrink-0 cursor-pointer"
-                        >
-                          <Volume2 className="h-4 w-4" aria-hidden="true" />
-                        </button>
+                      <div key={eIdx} className="rounded-xl bg-[#FAF9F6] p-3.5">
+                        <p className="text-sm font-semibold text-[#111827]">{ex.target}</p>
+                        {ex.transliteration && (
+                          <p className="mt-0.5 font-mono text-xs text-[#0F766E]">
+                            {ex.transliteration}
+                          </p>
+                        )}
+                        <p className="mt-1 text-xs text-[#4B5563]">{ex.translation[uiLang]}</p>
                       </div>
                     ))}
                   </div>
@@ -282,25 +252,14 @@ export function UnitPlayer({
                     className="flex flex-col justify-between rounded-2xl border border-[#E7E5E0] bg-white p-5"
                   >
                     <div>
-                      <div className="flex items-start justify-between gap-3">
-                        <div className="min-w-0">
-                          <p className="text-xs text-[#4B5563]">{item.partOfSpeech[uiLang]}</p>
-                          <h3 className="mt-0.5 text-lg font-semibold text-[#111827]">
-                            {item.phrase}
-                          </h3>
-                          <p className="mt-0.5 font-mono text-xs text-[#0F766E]">
-                            {item.transliteration}
-                          </p>
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() => handleSpeak(item.phrase)}
-                          aria-label={`${copy.listen}: ${item.phrase}`}
-                          className="inline-flex items-center gap-1 rounded-lg border border-[#E7E5E0] bg-[#FAF9F6] px-2.5 py-1.5 text-xs font-medium text-[#111827] hover:border-[#0F766E] hover:text-[#0F766E] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-                        >
-                          <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
-                          <span>{copy.listen}</span>
-                        </button>
+                      <div className="min-w-0">
+                        <p className="text-xs text-[#4B5563]">{item.partOfSpeech[uiLang]}</p>
+                        <h3 className="mt-0.5 text-lg font-semibold text-[#111827]">
+                          {item.phrase}
+                        </h3>
+                        <p className="mt-0.5 font-mono text-xs text-[#0F766E]">
+                          {item.transliteration}
+                        </p>
                       </div>
 
                       <p className="mt-2.5 text-sm font-medium text-[#111827]">
@@ -387,30 +346,20 @@ export function UnitPlayer({
                     idx % 2 === 0 ? 'bg-[#FAF9F6]' : 'bg-white'
                   }`}
                 >
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="min-w-0">
-                      <p className="text-xs font-semibold text-[#0F766E]">
-                        {line.speaker}{' '}
-                        <span className="font-normal text-[#4B5563]">· {line.role[uiLang]}</span>
+                  <div className="min-w-0">
+                    <p className="text-xs font-semibold text-[#0F766E]">
+                      {line.speaker}{' '}
+                      <span className="font-normal text-[#4B5563]">· {line.role[uiLang]}</span>
+                    </p>
+                    <p className="mt-1.5 text-base font-medium text-[#111827]">{line.text}</p>
+                    {line.transliteration && (
+                      <p className="mt-1 font-mono text-xs text-[#0F766E]">
+                        {line.transliteration}
                       </p>
-                      <p className="mt-1.5 text-base font-medium text-[#111827]">{line.text}</p>
-                      {line.transliteration && (
-                        <p className="mt-1 font-mono text-xs text-[#0F766E]">
-                          {line.transliteration}
-                        </p>
-                      )}
-                      {showTranslations && (
-                        <p className="mt-1.5 text-xs text-[#4B5563]">{line.translation[uiLang]}</p>
-                      )}
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => handleSpeak(line.text)}
-                      aria-label={`${copy.listen}: ${line.text}`}
-                      className="rounded-lg p-2 text-[#4B5563] hover:bg-[#FAF9F6] hover:text-[#0F766E] transition-colors shrink-0 cursor-pointer"
-                    >
-                      <Volume2 className="h-4 w-4" aria-hidden="true" />
-                    </button>
+                    )}
+                    {showTranslations && (
+                      <p className="mt-1.5 text-xs text-[#4B5563]">{line.translation[uiLang]}</p>
+                    )}
                   </div>
                 </div>
               ))}

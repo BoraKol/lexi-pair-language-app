@@ -25,7 +25,6 @@ export interface LanguageMetadata {
   nativeName: string;
   trName: string;
   enName: string;
-  speechLocale: string;
   shortCode: string;
 }
 
@@ -35,7 +34,6 @@ export const LANGUAGE_META: Record<LangCode, LanguageMetadata> = {
     nativeName: 'Türkçe',
     trName: 'Türkçe',
     enName: 'Turkish',
-    speechLocale: 'tr-TR',
     shortCode: 'TR',
   },
   en: {
@@ -43,7 +41,6 @@ export const LANGUAGE_META: Record<LangCode, LanguageMetadata> = {
     nativeName: 'English',
     trName: 'İngilizce',
     enName: 'English',
-    speechLocale: 'en-US',
     shortCode: 'EN',
   },
   de: {
@@ -51,7 +48,6 @@ export const LANGUAGE_META: Record<LangCode, LanguageMetadata> = {
     nativeName: 'Deutsch',
     trName: 'Almanca',
     enName: 'German',
-    speechLocale: 'de-DE',
     shortCode: 'DE',
   },
   ru: {
@@ -59,7 +55,6 @@ export const LANGUAGE_META: Record<LangCode, LanguageMetadata> = {
     nativeName: 'Русский',
     trName: 'Rusça',
     enName: 'Russian',
-    speechLocale: 'ru-RU',
     shortCode: 'RU',
   },
 };

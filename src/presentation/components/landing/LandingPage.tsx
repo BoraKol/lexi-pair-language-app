@@ -1,6 +1,5 @@
-import { useEffect, useState } from 'react';
-import { ArrowRight, BookOpen, Volume2 } from 'lucide-react';
-import { appServices } from '../../../application/services/appContainer';
+import { useState } from 'react';
+import { ArrowRight, BookOpen } from 'lucide-react';
 import { CEFR_LEVELS, LANG_CODES, LEARNING_GOALS } from '../../../domain/constants/language';
 import type { ThemeMode } from '../../../domain/engine/theme';
 import type { CefrLevel, GoalPatch, LangCode, LearningGoal, UiLang } from '../../../domain/types/language';
@@ -41,10 +40,6 @@ export function LandingPage({
   const copy = UI_COPY[uiLang];
   const [previewLang, setPreviewLang] = useState<LangCode>(targetLang);
   const [heroImgFailed, setHeroImgFailed] = useState(false);
-
-  useEffect(() => {
-    return () => appServices.speech.cancel();
-  }, []);
 
   const sample = LANDING_CORRECTION_SAMPLES[previewLang];
 
@@ -168,8 +163,8 @@ export function LandingPage({
                 <span aria-hidden="true">·</span>
                 <span>
                   {uiLang === 'tr'
-                    ? 'Sesli telaffuz & satır içi düzeltme'
-                    : 'Audio pronunciation & inline corrections'}
+                    ? 'Okunuş rehberi & satır içi düzeltme'
+                    : 'Pronunciation guides & inline corrections'}
                 </span>
               </div>
             </div>
@@ -200,28 +195,13 @@ export function LandingPage({
               </div>
 
               <div className="rounded-2xl border border-[#E7E5E0] bg-white p-5 sm:p-6">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div>
-                    <h2 className="font-serif text-lg font-semibold text-[#111827]">
-                      {copy.landing.previewTitle}
-                    </h2>
-                    <p className="mt-0.5 text-xs text-[#4B5563]">
-                      {sample.unitLabel[uiLang]} · {sample.partnerName} ({sample.partnerRole[uiLang]})
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => appServices.speech.speak(sample.corrected, previewLang)}
-                    aria-label={
-                      uiLang === 'tr'
-                        ? `${getLangDisplayName(previewLang, uiLang)} düzeltilmiş cümleyi dinle`
-                        : `Listen to corrected ${getLangDisplayName(previewLang, uiLang)} sentence`
-                    }
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-[#E7E5E0] bg-[#FAF9F6] px-3 py-1.5 text-xs font-medium text-[#111827] hover:border-[#0F766E] hover:text-[#0F766E] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-                  >
-                    <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>{copy.learn.listen}</span>
-                  </button>
+                <div>
+                  <h2 className="font-serif text-lg font-semibold text-[#111827]">
+                    {copy.landing.previewTitle}
+                  </h2>
+                  <p className="mt-0.5 text-xs text-[#4B5563]">
+                    {sample.unitLabel[uiLang]} · {sample.partnerName} ({sample.partnerRole[uiLang]})
+                  </p>
                 </div>
 
                 <div className="mt-4 rounded-xl border border-[#E7E5E0] bg-[#FAF9F6] p-3.5">

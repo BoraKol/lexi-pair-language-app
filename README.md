@@ -24,7 +24,7 @@
 
 ### Core Capabilities
 
-- **Structured 4-Step Curriculum (`TR` / `EN` / `DE` / `RU`)**: Concise grammar briefs, audio-enabled vocabulary cards (Web Speech API), contextual dialogues, and interactive quizzes (multiple-choice, fill-in-the-blank, and sentence builder).
+- **Structured 4-Step Curriculum (`TR` / `EN` / `DE` / `RU`)**: Concise grammar briefs, vocabulary cards with pronunciation guides, contextual dialogues, and interactive quizzes (multiple-choice, fill-in-the-blank, and sentence builder).
 - **Mission-Anchored Practice Rooms**: Instant unit-locked AI speaking partner (via server-side Gemini API) alongside optional real-time Firestore learner rooms, complete with live target-phrase tracking.
 - **Inline Word-Level Diff Corrections**: Deterministic Unicode-safe LCS word diff engine (`Turkish`, `German`, and `Russian Cyrillic` aware) for both peer chat messages and asynchronous community writing exercises.
 - **Personal Notebook & SM-2 Spaced Repetition**: Bookmark phrases from lessons, chat corrections, or automatically captured missed quiz questions into an adaptive flashcard deck with retention analytics.
@@ -42,7 +42,7 @@ LexiPair follows **Clean Architecture** and **SOLID** principles with strict inw
 flowchart LR
   Presentation["Presentation Layer<br/>(React UI, Layouts, i18n)"] --> Application["Application Layer<br/>(Hooks, Use Cases, DI Container)"]
   Application --> Domain["Domain Layer<br/>(Types, Ports, Pure Engines)"]
-  Infrastructure["Infrastructure Layer<br/>(Firebase, HTTP Tutor, Private Storage, Speech)"] -. implements .-> Domain
+  Infrastructure["Infrastructure Layer<br/>(Firebase, HTTP Tutor, Private Storage)"] -. implements .-> Domain
   Application --> Infrastructure
   Infrastructure --> API["Vercel Serverless API (/api/*)<br/>Shared Core (/server/*)"]
   API --> Gemini["Gemini API<br/>(Server-only GEMINI_API_KEY)"]
@@ -70,7 +70,7 @@ lexipair/
 │   ├── domain/                   # Pure business logic (zero React/Firebase/browser dependencies)
 │   │   ├── types/                # Entities & value objects
 │   │   ├── constants/            # Shared language metadata, CEFR levels, goals, motion tokens
-│   │   ├── ports/                # Dependency Inversion interfaces (Auth, Repository, Tutor, Storage, Speech)
+│   │   ├── ports/                # Dependency Inversion interfaces (Auth, Repository, Tutor, Storage)
 │   │   └── engine/               # Pure deterministic engines + unit tests (SRS, LCS diff, analytics, etc.)
 │   ├── application/              # Use-case hooks & composition root
 │   │   ├── hooks/                # useWorkspaceState, useQuizSession, useTheme, useUiLanguage, useNowTick
@@ -80,7 +80,6 @@ lexipair/
 │   │   ├── firebase/             # Lazy Firebase app, Auth adapter, Firestore repository, PII-free errors
 │   │   ├── storage/              # Browser localStorage adapter & private server-signed storage adapter
 │   │   ├── ai/                   # AbortController-aware HTTP tutor client
-│   │   ├── speech/               # Web Speech synthesis adapter with unmount cleanup
 │   │   └── data/                 # Structured 4-language curriculum & static Vite-bundled media assets
 │   ├── presentation/             # React UI layer
 │   │   ├── i18n/                 # Bilingual Turkish / English copy catalog
@@ -99,13 +98,13 @@ lexipair/
 
 ### Engineering & Optimization Highlights
 
-- **DRY & Design Patterns**: Repository Pattern (`FirestoreLearningRepository`), Adapter/Gateway Pattern (`FirebaseAuthAdapter`, `HttpTutorAdapter`, `PrivateStorageAdapter`, `WebSpeechAdapter`), Composition Root (`appContainer.ts`), and Strategy-driven shared quiz rendering (`useQuizSession` + `QuizQuestionRenderer`).
+- **DRY & Design Patterns**: Repository Pattern (`FirestoreLearningRepository`), Adapter/Gateway Pattern (`FirebaseAuthAdapter`, `HttpTutorAdapter`, `PrivateStorageAdapter`), Composition Root (`appContainer.ts`), and Strategy-driven shared quiz rendering (`useQuizSession` + `QuizQuestionRenderer`).
 - **Performance & Memory Management**:
   - Route/tab-level `React.lazy` + `Suspense` code splitting and Vite `manualChunks` separating `vendor-react`, `vendor-charts`, `vendor-firebase`, `vendor-motion`, and `vendor-icons`.
   - `AbortController` request timeouts and cancellation on component unmount or room switches.
   - Visibility-aware timers (`useNowTick`) that pause background intervals when the browser tab is hidden.
   - Debounced Firestore profile writes with in-memory document-existence tracking to minimize read/write operations.
-  - `React.memo`, `useMemo`, and $O(1)$ `Set` lookups for saved vocabulary state; `speechSynthesis.cancel()` on view unmount.
+  - `React.memo`, `useMemo`, and $O(1)$ `Set` lookups for saved vocabulary state.
 
 ---
 

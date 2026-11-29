@@ -41,7 +41,7 @@ export const UI_COPY = {
       howTitle: 'Üç Adımda Kalıcı Dil Pratiği',
       step1Title: '01. Kısa ve Net Müfredat',
       step1Desc:
-        'Her ünite gerçek hayat kuralları, sesli telaffuzlu kelime kartları, bağlamsal diyalog ve etkileşimli alıştırmalar içerir.',
+        'Her ünite gerçek hayat kuralları, okunuş rehberli kelime kartları, bağlamsal diyalog ve etkileşimli alıştırmalar içerir.',
       step2Title: '02. Görev Odaklı Pratik Odaları',
       step2Desc:
         'Aynı hedefe sahip öğrencilerle eşleş veya seçtiğin üniteye özel konuşma partneriyle hemen diyaloğa başla.',
@@ -68,7 +68,6 @@ export const UI_COPY = {
       stepDialogue: '2. Örnek Diyalog',
       stepQuiz: '3. İnteraktif Quiz',
       stepPractice: '4. Pratik Odasına Geç',
-      listen: 'Sesli Dinle',
       saveNote: 'Notlara Kaydet',
       savedNote: 'Notlarda Kayıtlı',
       showTranslations: 'Çevirileri Göster',
@@ -321,7 +320,7 @@ export const UI_COPY = {
       howTitle: 'Durable Language Progress in Three Steps',
       step1Title: '01. Concise Structured Units',
       step1Desc:
-        'Each unit pairs clear grammar briefs, audio-enabled vocabulary cards, contextual dialogue, and an interactive quiz.',
+        'Each unit pairs clear grammar briefs, vocabulary cards with pronunciation guides, contextual dialogue, and an interactive quiz.',
       step2Title: '02. Mission-Anchored Practice Rooms',
       step2Desc:
         'Match with peers sharing your target goal or start an instant conversation anchored to your current unit.',
@@ -348,7 +347,6 @@ export const UI_COPY = {
       stepDialogue: '2. Real Dialogue',
       stepQuiz: '3. Interactive Quiz',
       stepPractice: '4. Practice Room',
-      listen: 'Listen',
       saveNote: 'Save to Notes',
       savedNote: 'Saved in Notes',
       showTranslations: 'Show Translations',

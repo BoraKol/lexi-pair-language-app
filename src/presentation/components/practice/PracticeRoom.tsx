@@ -7,7 +7,6 @@ import {
   Loader2,
   PenLine,
   Send,
-  Volume2,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { appServices } from '../../../application/services/appContainer';
@@ -160,11 +159,10 @@ export function PracticeRoom({
   const canUseLiveFirestore =
     mode === 'realtime' && isAuthenticated && appServices.repository.isConfigured;
 
-  // Cleanup in-flight requests and speech playback on unmount
+  // Cleanup in-flight requests on unmount
   useEffect(() => {
     return () => {
       activeRequestRef.current?.abort();
-      appServices.speech.cancel();
     };
   }, []);
 
@@ -591,14 +589,6 @@ export function PracticeRoom({
                 <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#4B5563]">
                   <span className="font-semibold text-[#111827]">{msg.senderName}</span>
                   <div className="flex flex-wrap items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => appServices.speech.speak(msg.text, unit.lang)}
-                      aria-label={`${UI_COPY[uiLang].learn.listen}: ${msg.text}`}
-                      className="rounded p-1 hover:bg-white hover:text-[#0F766E] transition-colors cursor-pointer"
-                    >
-                      <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
-                    </button>
                     <button
                       type="button"
                       onClick={() => openCorrectionEditor(msg)}
