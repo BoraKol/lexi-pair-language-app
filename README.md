@@ -150,7 +150,7 @@ cp .env.example .env.local
 | Variable | Scope | Required | Description |
 | :--- | :--- | :--- | :--- |
 | `GEMINI_API_KEY` | Server-only | Optional (for AI Partner/Feedback) | Google Gemini API key used strictly by `/api/tutor/*` |
-| `GEMINI_MODEL` | Server-only | Optional | Model ID override (default: `gemini-3-flash-preview`) |
+| `GEMINI_MODEL` | Server-only | Optional | Model ID override (default: `gemini-3.5-flash-lite`, with automatic failover) |
 | `ALLOWED_ORIGIN` | Server-only | Optional | Allowed CORS origin in production (e.g., `https://lexipair.vercel.app`) |
 | `FIREBASE_PROJECT_ID` | Server-only | Optional (Private Storage) | Firebase project ID for server-side ID token verification |
 | `FIREBASE_STORAGE_BUCKET` | Server-only | Optional (Private Storage) | Private Firebase Storage bucket name (never exposed in client bundle) |

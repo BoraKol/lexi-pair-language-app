@@ -11,26 +11,76 @@ import {
 } from '../server/domain/validation';
 import { SlidingWindowRateLimiter } from '../server/http/rateLimiter';
 import { signGcsV4Url } from '../server/infrastructure/gcsSigner';
+import {
+  buildModelFailoverChain,
+  generateStructuredWithFailover,
+} from '../server/services/tutorService';
 
 test('getServerEnv loads server-only secrets safely and rejects placeholder API keys', () => {
   const placeholderEnv = getServerEnv({
     GEMINI_API_KEY: 'MY_GEMINI_API_KEY',
   });
   assert.equal(placeholderEnv.geminiApiKey, null);
-  assert.equal(placeholderEnv.geminiModel, 'gemini-3-flash-preview');
+  assert.equal(placeholderEnv.geminiModel, 'gemini-3.5-flash-lite');
+  assert.deepEqual(placeholderEnv.geminiFallbackModels, [
+    'gemini-3.5-flash-lite',
+    'gemini-3.5-flash',
+    'gemini-3.8-flash',
+  ]);
   assert.equal(placeholderEnv.firebaseStorage, null);
 
   const validEnv = getServerEnv({
-    GEMINI_API_KEY: 'real-server-key',
-    GEMINI_MODEL: 'gemini-3-flash-preview',
+    GEMINI_API_KEY: '"real-server-key"',
+    GEMINI_MODEL: 'gemini-3.8-flash',
+    GEMINI_FALLBACK_MODELS: 'gemini-3.5-flash, gemini-3.5-flash-lite',
     FIREBASE_PROJECT_ID: 'demo-proj',
     FIREBASE_STORAGE_BUCKET: 'demo-proj.firebasestorage.app',
     FIREBASE_CLIENT_EMAIL: 'svc@demo-proj.iam.gserviceaccount.com',
     FIREBASE_PRIVATE_KEY: 'line1\\nline2',
   });
   assert.equal(validEnv.geminiApiKey, 'real-server-key');
+  assert.equal(validEnv.geminiModel, 'gemini-3.8-flash');
+  assert.deepEqual(validEnv.geminiFallbackModels, ['gemini-3.5-flash', 'gemini-3.5-flash-lite']);
   assert.ok(validEnv.firebaseStorage);
   assert.equal(validEnv.firebaseStorage.privateKey, 'line1\nline2');
+});
+
+test('generateStructuredWithFailover falls back on 503/404 spikes and halts immediately on 401', async () => {
+  const chain = buildModelFailoverChain('gemini-3.8-flash', [
+    'gemini-3.5-flash',
+    'gemini-3.8-flash',
+  ]);
+  assert.deepEqual(chain, ['gemini-3.8-flash', 'gemini-3.5-flash']);
+
+  const attempted: string[] = [];
+  const result = await generateStructuredWithFailover<{ ok: boolean }>({
+    models: chain,
+    fallbackMessage: 'Failed',
+    invoke: async (model) => {
+      attempted.push(model);
+      if (model === 'gemini-3.8-flash') {
+        throw Object.assign(new Error('High demand'), { status: 503 });
+      }
+      return JSON.stringify({ ok: true });
+    },
+  });
+  assert.deepEqual(attempted, ['gemini-3.8-flash', 'gemini-3.5-flash']);
+  assert.equal(result.ok, true);
+
+  const authAttempted: string[] = [];
+  await assert.rejects(
+    () =>
+      generateStructuredWithFailover<{ ok: boolean }>({
+        models: chain,
+        fallbackMessage: 'Failed',
+        invoke: async (model) => {
+          authAttempted.push(model);
+          throw Object.assign(new Error('Unauthorized'), { status: 401 });
+        },
+      }),
+    (err: unknown) => err instanceof ApiError && err.code === 'GEMINI_AUTH_ERROR'
+  );
+  assert.deepEqual(authAttempted, ['gemini-3.8-flash']);
 });
 
 test('validateTutorReplyInput and validateWritingFeedbackInput sanitize and enforce bounds', () => {

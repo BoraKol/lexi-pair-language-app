@@ -1,4 +1,4 @@
-import { ThinkingLevel, Type } from '@google/genai';
+import { ThinkingLevel, Type, type GoogleGenAI, type Schema } from '@google/genai';
 import { getServerEnv } from '../config/env.js';
 import { ApiError } from '../domain/errors.js';
 import {
@@ -26,6 +26,9 @@ export interface WritingFeedbackResult {
   isNatural: boolean;
 }
 
+const PER_MODEL_TIMEOUT_MS = 6_500;
+const RETRYABLE_UPSTREAM_STATUSES = new Set([404, 408, 429, 500, 502, 503, 504]);
+
 function parseJsonResponse<T>(raw: string | undefined, fallbackMessage: string): T {
   const cleaned = (raw ?? '').trim();
   if (!cleaned) {
@@ -36,6 +39,135 @@ function parseJsonResponse<T>(raw: string | undefined, fallbackMessage: string):
   } catch {
     throw new ApiError(502, 'GEMINI_INVALID_JSON', fallbackMessage);
   }
+}
+
+function extractUpstreamStatus(error: unknown): number | null {
+  if (!error || typeof error !== 'object') return null;
+  const candidate = error as { status?: unknown; code?: unknown };
+  if (typeof candidate.status === 'number') return candidate.status;
+  if (typeof candidate.code === 'number') return candidate.code;
+  return null;
+}
+
+function isTimeoutError(error: unknown): boolean {
+  return error instanceof Error && error.name === 'ModelTimeoutError';
+}
+
+export function buildModelFailoverChain(
+  primaryModel: string,
+  fallbackModels: readonly string[]
+): string[] {
+  const seen = new Set<string>();
+  const chain: string[] = [];
+  for (const raw of [primaryModel, ...fallbackModels]) {
+    const model = raw.trim();
+    if (model && !seen.has(model)) {
+      seen.add(model);
+      chain.push(model);
+    }
+  }
+  return chain;
+}
+
+async function runWithTimeout<T>(operation: Promise<T>, timeoutMs: number): Promise<T> {
+  let timerId: ReturnType<typeof setTimeout> | undefined;
+  const timeoutPromise = new Promise<never>((_resolve, reject) => {
+    timerId = setTimeout(() => {
+      const err = new Error(`Model request exceeded ${timeoutMs}ms`);
+      err.name = 'ModelTimeoutError';
+      reject(err);
+    }, timeoutMs);
+  });
+
+  try {
+    return await Promise.race([operation, timeoutPromise]);
+  } finally {
+    if (timerId !== undefined) {
+      clearTimeout(timerId);
+    }
+  }
+}
+
+export async function generateStructuredWithFailover<T>(params: {
+  models: readonly string[];
+  invoke: (model: string) => Promise<string | undefined>;
+  fallbackMessage: string;
+  timeoutMs?: number;
+}): Promise<T> {
+  const { models, invoke, fallbackMessage, timeoutMs = PER_MODEL_TIMEOUT_MS } = params;
+  let sawOverload = false;
+
+  for (let idx = 0; idx < models.length; idx += 1) {
+    const model = models[idx];
+    const hasNext = idx < models.length - 1;
+
+    try {
+      const rawText = await runWithTimeout(invoke(model), timeoutMs);
+      return parseJsonResponse<T>(rawText, fallbackMessage);
+    } catch (error) {
+      if (error instanceof ApiError) {
+        // Empty/malformed JSON from a degraded model can still fail over cleanly
+        if (hasNext) {
+          console.warn(`[TutorService] Model "${model}" returned invalid output, trying fallback.`);
+          continue;
+        }
+        throw error;
+      }
+
+      const status = extractUpstreamStatus(error);
+      if (status === 401 || status === 403) {
+        console.error(`[TutorService] Gemini authentication failed (${status}).`);
+        throw new ApiError(502, 'GEMINI_AUTH_ERROR', 'AI service credentials could not be verified.');
+      }
+
+      if (status === 503 || status === 429) {
+        sawOverload = true;
+      }
+
+      const retryable =
+        isTimeoutError(error) || (status !== null && RETRYABLE_UPSTREAM_STATUSES.has(status));
+
+      if (retryable && hasNext) {
+        console.warn(
+          `[TutorService] Model "${model}" unavailable (${isTimeoutError(error) ? 'timeout' : status}), falling back to "${models[idx + 1]}".`
+        );
+        continue;
+      }
+
+      console.error(`[TutorService] Gemini upstream error on "${model}":`, error);
+      if (sawOverload) {
+        throw new ApiError(
+          503,
+          'GEMINI_OVERLOADED',
+          'AI service is temporarily busy. Please try again in a few seconds.'
+        );
+      }
+      throw new ApiError(502, 'GEMINI_UPSTREAM_ERROR', fallbackMessage);
+    }
+  }
+
+  throw new ApiError(502, 'GEMINI_UPSTREAM_ERROR', fallbackMessage);
+}
+
+function invokeGeminiJson(
+  ai: GoogleGenAI,
+  model: string,
+  contents: string,
+  systemInstruction: string,
+  responseSchema: Schema
+): Promise<string | undefined> {
+  return ai.models
+    .generateContent({
+      model,
+      contents,
+      config: {
+        systemInstruction,
+        thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
+        responseMimeType: 'application/json',
+        responseSchema,
+      },
+    })
+    .then((response) => response.text);
 }
 
 export async function generatePartnerReply(rawBody: unknown): Promise<TutorReplyResult> {
@@ -49,7 +181,8 @@ export async function generatePartnerReply(rawBody: unknown): Promise<TutorReply
   }
 
   const input = validateTutorReplyInput(rawBody);
-  const { geminiModel } = getServerEnv();
+  const { geminiModel, geminiFallbackModels } = getServerEnv();
+  const models = buildModelFailoverChain(geminiModel, geminiFallbackModels);
 
   const vocabList = input.targetVocab.join(', ');
   const recentHistory = input.history
@@ -73,67 +206,56 @@ export async function generatePartnerReply(rawBody: unknown): Promise<TutorReply
     ? `Recent conversation:\n${recentHistory}\n\nLearner's latest message:\n${input.userMessage}`
     : `Learner's latest message:\n${input.userMessage}`;
 
-  try {
-    const response = await ai.models.generateContent({
-      model: geminiModel,
-      contents,
-      config: {
-        systemInstruction,
-        thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
-        responseMimeType: 'application/json',
-        responseSchema: {
-          type: Type.OBJECT,
-          properties: {
-            replyText: { type: Type.STRING },
-            transliterationOrHint: { type: Type.STRING },
-            hasCorrection: { type: Type.BOOLEAN },
-            correctedText: { type: Type.STRING },
-            correctionExplanation: { type: Type.STRING },
-            missionProgressNote: { type: Type.STRING },
-          },
-          required: [
-            'replyText',
-            'transliterationOrHint',
-            'hasCorrection',
-            'correctedText',
-            'correctionExplanation',
-            'missionProgressNote',
-          ],
-        },
-      },
-    });
+  const schema: Schema = {
+    type: Type.OBJECT,
+    properties: {
+      replyText: { type: Type.STRING },
+      transliterationOrHint: { type: Type.STRING },
+      hasCorrection: { type: Type.BOOLEAN },
+      correctedText: { type: Type.STRING },
+      correctionExplanation: { type: Type.STRING },
+      missionProgressNote: { type: Type.STRING },
+    },
+    required: [
+      'replyText',
+      'transliterationOrHint',
+      'hasCorrection',
+      'correctedText',
+      'correctionExplanation',
+      'missionProgressNote',
+    ],
+  };
 
-    const parsed = parseJsonResponse<{
-      replyText: string;
-      transliterationOrHint: string;
-      hasCorrection: boolean;
-      correctedText: string;
-      correctionExplanation: string;
-      missionProgressNote: string;
-    }>(response.text, 'Failed to parse AI partner reply.');
+  const parsed = await generateStructuredWithFailover<{
+    replyText: string;
+    transliterationOrHint: string;
+    hasCorrection: boolean;
+    correctedText: string;
+    correctionExplanation: string;
+    missionProgressNote: string;
+  }>({
+    models,
+    invoke: (model) => invokeGeminiJson(ai, model, contents, systemInstruction, schema),
+    fallbackMessage: 'Failed to generate AI partner reply.',
+  });
 
-    const detectedCorrection =
-      parsed.hasCorrection &&
-      parsed.correctedText &&
-      parsed.correctedText.trim().toLowerCase() !== input.userMessage.toLowerCase()
-        ? {
-            original: input.userMessage,
-            corrected: parsed.correctedText.trim(),
-            explanation: parsed.correctionExplanation?.trim() || '',
-          }
-        : null;
+  const detectedCorrection =
+    parsed.hasCorrection &&
+    parsed.correctedText &&
+    parsed.correctedText.trim().toLowerCase() !== input.userMessage.toLowerCase()
+      ? {
+          original: input.userMessage,
+          corrected: parsed.correctedText.trim(),
+          explanation: parsed.correctionExplanation?.trim() || '',
+        }
+      : null;
 
-    return {
-      replyText: parsed.replyText?.trim() || '',
-      transliterationOrHint: parsed.transliterationOrHint?.trim() || '',
-      detectedCorrection,
-      missionProgressNote: parsed.missionProgressNote?.trim() || '',
-    };
-  } catch (error) {
-    if (error instanceof ApiError) throw error;
-    console.error('[TutorService] Partner reply error:', error);
-    throw new ApiError(502, 'GEMINI_UPSTREAM_ERROR', 'Failed to generate AI partner reply.');
-  }
+  return {
+    replyText: parsed.replyText?.trim() || '',
+    transliterationOrHint: parsed.transliterationOrHint?.trim() || '',
+    detectedCorrection,
+    missionProgressNote: parsed.missionProgressNote?.trim() || '',
+  };
 }
 
 export async function generateWritingFeedback(rawBody: unknown): Promise<WritingFeedbackResult> {
@@ -147,7 +269,8 @@ export async function generateWritingFeedback(rawBody: unknown): Promise<Writing
   }
 
   const input = validateWritingFeedbackInput(rawBody);
-  const { geminiModel } = getServerEnv();
+  const { geminiModel, geminiFallbackModels } = getServerEnv();
+  const models = buildModelFailoverChain(geminiModel, geminiFallbackModels);
 
   const systemInstruction = [
     `You are a concise, scholarly ${input.targetLanguageName} language editor evaluating a CEFR ${input.level} learner's short writing submission.`,
@@ -160,44 +283,34 @@ export async function generateWritingFeedback(rawBody: unknown): Promise<Writing
     `- isNatural: true if no changes were needed, false otherwise.`,
   ].join('\n');
 
-  try {
-    const response = await ai.models.generateContent({
-      model: geminiModel,
-      contents: `Learner submission in ${input.targetLanguageName}:\n${input.submission}`,
-      config: {
-        systemInstruction,
-        thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
-        responseMimeType: 'application/json',
-        responseSchema: {
-          type: Type.OBJECT,
-          properties: {
-            correctedText: { type: Type.STRING },
-            explanation: { type: Type.STRING },
-            grammarTip: { type: Type.STRING },
-            isNatural: { type: Type.BOOLEAN },
-          },
-          required: ['correctedText', 'explanation', 'grammarTip', 'isNatural'],
-        },
-      },
-    });
+  const contents = `Learner submission in ${input.targetLanguageName}:\n${input.submission}`;
+  const schema: Schema = {
+    type: Type.OBJECT,
+    properties: {
+      correctedText: { type: Type.STRING },
+      explanation: { type: Type.STRING },
+      grammarTip: { type: Type.STRING },
+      isNatural: { type: Type.BOOLEAN },
+    },
+    required: ['correctedText', 'explanation', 'grammarTip', 'isNatural'],
+  };
 
-    const parsed = parseJsonResponse<{
-      correctedText: string;
-      explanation: string;
-      grammarTip: string;
-      isNatural: boolean;
-    }>(response.text, 'Failed to evaluate writing submission.');
+  const parsed = await generateStructuredWithFailover<{
+    correctedText: string;
+    explanation: string;
+    grammarTip: string;
+    isNatural: boolean;
+  }>({
+    models,
+    invoke: (model) => invokeGeminiJson(ai, model, contents, systemInstruction, schema),
+    fallbackMessage: 'Failed to evaluate writing submission.',
+  });
 
-    return {
-      originalText: input.submission,
-      correctedText: parsed.correctedText?.trim() || input.submission,
-      explanation: parsed.explanation?.trim() || '',
-      grammarTip: parsed.grammarTip?.trim() || '',
-      isNatural: Boolean(parsed.isNatural),
-    };
-  } catch (error) {
-    if (error instanceof ApiError) throw error;
-    console.error('[TutorService] Writing feedback error:', error);
-    throw new ApiError(502, 'GEMINI_UPSTREAM_ERROR', 'Failed to evaluate writing submission.');
-  }
+  return {
+    originalText: input.submission,
+    correctedText: parsed.correctedText?.trim() || input.submission,
+    explanation: parsed.explanation?.trim() || '',
+    grammarTip: parsed.grammarTip?.trim() || '',
+    isNatural: Boolean(parsed.isNatural),
+  };
 }
