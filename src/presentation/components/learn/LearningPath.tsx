@@ -79,10 +79,10 @@ export function LearningPath({
       findStaleCompletedUnits({
         completedUnits,
         quizHistory,
-        allUnits: ALL_UNITS,
+        allUnits: units,
         targetLang,
       }),
-    [completedUnits, quizHistory, targetLang]
+    [completedUnits, quizHistory, units, targetLang]
   );
 
   const safeQueueIndex =

@@ -51,14 +51,42 @@ test('findStaleCompletedUnits flags only completed units not revisited for more 
     now,
   });
 
-  // Strictly > 7 days: only ru-u1 (9d) and en-u1 (22d), with active targetLang 'ru' prioritized first
-  assert.equal(candidates.length, 2);
+  // Strictly > 7 days AND scoped to active targetLang 'ru': only ru-u1 (9d) is returned, excluding en-u1
+  assert.equal(candidates.length, 1);
   assert.equal(candidates[0].unit.id, 'ru-u1');
   assert.equal(candidates[0].daysSinceLastVisit, 9);
   assert.equal(candidates[0].matchesActiveLang, true);
-  assert.equal(candidates[1].unit.id, 'en-u1');
-  assert.equal(candidates[1].daysSinceLastVisit, 22);
-  assert.equal(candidates[1].matchesActiveLang, false);
+});
+
+test('findStaleCompletedUnits returns empty when active targetLang has no stale completed units even if other languages do', () => {
+  const now = new Date('2026-11-28T12:00:00.000Z');
+
+  const candidates = findStaleCompletedUnits({
+    completedUnits: ['en-u1', 'de-u1'],
+    quizHistory: [
+      {
+        unitId: 'en-u1',
+        lang: 'en',
+        score: 4,
+        total: 5,
+        accuracy: 80,
+        completedAt: '2026-11-06T12:00:00.000Z',
+      },
+      {
+        unitId: 'de-u1',
+        lang: 'de',
+        score: 5,
+        total: 5,
+        accuracy: 100,
+        completedAt: '2026-11-01T12:00:00.000Z',
+      },
+    ],
+    allUnits: ALL_UNITS,
+    targetLang: 'ru',
+    now,
+  });
+
+  assert.equal(candidates.length, 0);
 });
 
 test('findStaleCompletedUnits clears a unit once a fresh attempt is logged', () => {

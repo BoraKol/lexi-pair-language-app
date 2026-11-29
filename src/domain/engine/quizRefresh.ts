@@ -48,6 +48,7 @@ export function findStaleCompletedUnits(params: {
   const candidates: StaleUnitCandidate[] = [];
 
   for (const unit of allUnits) {
+    if (targetLang && unit.lang !== targetLang) continue;
     if (!completedSet.has(unit.id)) continue;
     if (unit.quiz.length === 0) continue;
 
@@ -61,7 +62,7 @@ export function findStaleCompletedUnits(params: {
         unit,
         daysSinceLastVisit,
         lastVisitedAt: latest?.iso ?? null,
-        matchesActiveLang: targetLang ? unit.lang === targetLang : false,
+        matchesActiveLang: targetLang ? unit.lang === targetLang : true,
       });
     }
   }
