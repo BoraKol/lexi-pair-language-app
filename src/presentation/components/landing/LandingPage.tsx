@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { ArrowRight, BookOpen } from 'lucide-react';
-import { CEFR_LEVELS, LANG_CODES, LEARNING_GOALS } from '../../../domain/constants/language';
+import { AnimatePresence, motion } from 'motion/react';
+import { ArrowRight, BookMarked, BookOpen, MessageSquareText } from 'lucide-react';
+import { CEFR_LEVELS, EASE_OUT_EXPO, LANG_CODES, LEARNING_GOALS } from '../../../domain/constants/language';
 import type { ThemeMode } from '../../../domain/engine/theme';
 import type { CefrLevel, GoalPatch, LangCode, LearningGoal, UiLang } from '../../../domain/types/language';
 import { HERO_STUDIO_IMAGE, LANDING_CORRECTION_SAMPLES } from '../../../infrastructure/data/demoCommunityData';
@@ -118,18 +119,27 @@ export function LandingPage({
                   <div className="mt-2.5 flex flex-wrap gap-2">
                     {LANG_CODES.map((code) => {
                       const active = previewLang === code;
+                      const meta = LANGUAGE_META[code];
                       return (
                         <button
                           key={code}
                           type="button"
+                          aria-pressed={active}
                           onClick={() => handleSelectHeroLang(code)}
-                          className={`min-h-[40px] rounded-lg border px-3.5 py-2 text-sm font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                          className={`inline-flex min-h-[40px] items-center gap-2 rounded-xl border px-3.5 py-2 text-sm font-medium transition-all whitespace-nowrap shrink-0 cursor-pointer ${
                             active
-                              ? 'border-[#0F766E] bg-[#0F766E] text-white'
+                              ? 'border-[#0F766E] bg-[#0F766E] text-white shadow-xs'
                               : 'border-[#E7E5E0] bg-white text-[#111827] hover:border-[#0F766E]/50'
                           }`}
                         >
-                          {LANGUAGE_META[code].nativeName}
+                          <span
+                            className={`font-mono text-[10px] font-bold tracking-wider ${
+                              active ? 'text-white/80' : 'text-[#0F766E]'
+                            }`}
+                          >
+                            {meta.shortCode}
+                          </span>
+                          <span>{meta.nativeName}</span>
                         </button>
                       );
                     })}
@@ -170,7 +180,7 @@ export function LandingPage({
             </div>
 
             <div id="preview" className="flex flex-col gap-5 lg:col-span-6">
-              <div className="overflow-hidden rounded-2xl border border-[#E7E5E0] bg-white">
+              <div className="studio-card overflow-hidden rounded-2xl border border-[#E7E5E0] bg-white">
                 {!heroImgFailed ? (
                   <img
                     src={HERO_STUDIO_IMAGE}
@@ -182,7 +192,7 @@ export function LandingPage({
                     decoding="async"
                     referrerPolicy="no-referrer"
                     onError={() => setHeroImgFailed(true)}
-                    className="h-52 w-full object-cover sm:h-64"
+                    className="h-52 w-full object-cover sm:h-64 transition-transform duration-500 hover:scale-[1.015]"
                   />
                 ) : (
                   <div className="flex h-52 w-full flex-col items-center justify-center bg-[#F3F1EC] p-6 text-center sm:h-64">
@@ -194,37 +204,52 @@ export function LandingPage({
                 )}
               </div>
 
-              <div className="rounded-2xl border border-[#E7E5E0] bg-white p-5 sm:p-6">
-                <div>
-                  <h2 className="font-serif text-lg font-semibold text-[#111827]">
-                    {copy.landing.previewTitle}
-                  </h2>
-                  <p className="mt-0.5 text-xs text-[#4B5563]">
-                    {sample.unitLabel[uiLang]} · {sample.partnerName} ({sample.partnerRole[uiLang]})
-                  </p>
-                </div>
+              <div className="studio-card rounded-2xl border border-[#E7E5E0] bg-white p-5 sm:p-6">
+                <AnimatePresence mode="wait" initial={false}>
+                  <motion.div
+                    key={previewLang}
+                    initial={{ opacity: 0, y: 4 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -4 }}
+                    transition={{ duration: 0.18, ease: [...EASE_OUT_EXPO] }}
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <h2 className="font-serif text-lg font-semibold text-[#111827]">
+                          {copy.landing.previewTitle}
+                        </h2>
+                        <p className="mt-0.5 text-xs text-[#4B5563]">
+                          {sample.unitLabel[uiLang]} · {sample.partnerName} ({sample.partnerRole[uiLang]})
+                        </p>
+                      </div>
+                      <span className="rounded-md border border-[#E7E5E0] bg-[#FAF9F6] px-2 py-0.5 font-mono text-[11px] font-semibold text-[#0F766E]">
+                        {LANGUAGE_META[previewLang].shortCode}
+                      </span>
+                    </div>
 
-                <div className="mt-4 rounded-xl border border-[#E7E5E0] bg-[#FAF9F6] p-3.5">
-                  <p className="text-xs font-medium text-[#4B5563]">
-                    {uiLang === 'tr' ? 'Öğrenen mesajı' : 'Learner message'}
-                  </p>
-                  <p className="mt-1 text-sm text-[#111827]">{sample.original}</p>
-                </div>
+                    <div className="mt-4 rounded-xl border border-[#E7E5E0] bg-[#FAF9F6] p-3.5">
+                      <p className="text-xs font-medium text-[#4B5563]">
+                        {uiLang === 'tr' ? 'Öğrenen mesajı' : 'Learner message'}
+                      </p>
+                      <p className="mt-1 text-sm text-[#111827]">{sample.original}</p>
+                    </div>
 
-                <InlineDiffView
-                  original={sample.original}
-                  corrected={sample.corrected}
-                  explanation={sample.note[uiLang]}
-                  authorName={sample.partnerName}
-                  uiLang={uiLang}
-                />
+                    <InlineDiffView
+                      original={sample.original}
+                      corrected={sample.corrected}
+                      explanation={sample.note[uiLang]}
+                      authorName={sample.partnerName}
+                      uiLang={uiLang}
+                    />
 
-                {sample.transliteration && (
-                  <p className="mt-2.5 font-mono text-xs text-[#4B5563]">
-                    {uiLang === 'tr' ? 'Okunuş: ' : 'Pronunciation: '}
-                    {sample.transliteration}
-                  </p>
-                )}
+                    {sample.transliteration && (
+                      <p className="mt-2.5 font-mono text-xs text-[#4B5563]">
+                        {uiLang === 'tr' ? 'Okunuş: ' : 'Pronunciation: '}
+                        {sample.transliteration}
+                      </p>
+                    )}
+                  </motion.div>
+                </AnimatePresence>
               </div>
             </div>
           </div>
@@ -326,18 +351,27 @@ export function LandingPage({
           <h2 className="font-serif text-2xl sm:text-3xl font-semibold text-[#111827]">
             {copy.landing.howTitle}
           </h2>
-          <div className="mt-8 grid grid-cols-1 gap-8 md:grid-cols-3">
-            <div className="border-t border-[#E7E5E0] pt-5">
+          <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-3">
+            <div className="studio-card rounded-2xl border border-[#E7E5E0] bg-white p-6">
+              <div className="mb-4 inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#E7E5E0] bg-[#FAF9F6] text-[#0F766E]">
+                <BookOpen className="h-5 w-5" aria-hidden="true" />
+              </div>
               <h3 className="text-base font-semibold text-[#111827]">{copy.landing.step1Title}</h3>
-              <p className="mt-2.5 text-sm leading-relaxed text-[#4B5563]">{copy.landing.step1Desc}</p>
+              <p className="mt-2 text-sm leading-relaxed text-[#4B5563]">{copy.landing.step1Desc}</p>
             </div>
-            <div className="border-t border-[#E7E5E0] pt-5">
+            <div className="studio-card rounded-2xl border border-[#E7E5E0] bg-white p-6">
+              <div className="mb-4 inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#E7E5E0] bg-[#FAF9F6] text-[#0F766E]">
+                <MessageSquareText className="h-5 w-5" aria-hidden="true" />
+              </div>
               <h3 className="text-base font-semibold text-[#111827]">{copy.landing.step2Title}</h3>
-              <p className="mt-2.5 text-sm leading-relaxed text-[#4B5563]">{copy.landing.step2Desc}</p>
+              <p className="mt-2 text-sm leading-relaxed text-[#4B5563]">{copy.landing.step2Desc}</p>
             </div>
-            <div className="border-t border-[#E7E5E0] pt-5">
+            <div className="studio-card rounded-2xl border border-[#E7E5E0] bg-white p-6">
+              <div className="mb-4 inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#E7E5E0] bg-[#FAF9F6] text-[#0F766E]">
+                <BookMarked className="h-5 w-5" aria-hidden="true" />
+              </div>
               <h3 className="text-base font-semibold text-[#111827]">{copy.landing.step3Title}</h3>
-              <p className="mt-2.5 text-sm leading-relaxed text-[#4B5563]">{copy.landing.step3Desc}</p>
+              <p className="mt-2 text-sm leading-relaxed text-[#4B5563]">{copy.landing.step3Desc}</p>
             </div>
           </div>
         </section>

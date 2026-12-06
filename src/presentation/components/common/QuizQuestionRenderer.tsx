@@ -69,10 +69,11 @@ export function QuizQuestionRenderer({
           role="radiogroup"
           aria-label={question.prompt[uiLang]}
         >
-          {question.options.map((opt) => {
+          {question.options.map((opt, optIdx) => {
             const selected = selectedOption === opt;
             const isRightOpt = checked && opt === question.correctAnswer;
             const isWrongSelected = checked && selected && !isCorrect;
+            const letter = String.fromCharCode(65 + optIdx);
             return (
               <button
                 key={opt}
@@ -81,17 +82,35 @@ export function QuizQuestionRenderer({
                 aria-checked={selected}
                 disabled={checked}
                 onClick={() => onSelectOption(opt)}
-                className={`flex w-full min-h-[44px] items-center justify-between rounded-xl border px-4 py-2.5 text-left text-sm font-medium transition-colors cursor-pointer ${
+                className={`flex w-full min-h-[46px] items-center justify-between gap-3 rounded-xl border px-3.5 py-2.5 text-left text-sm font-medium transition-all cursor-pointer ${
                   isRightOpt
                     ? 'border-[#047857] bg-[#ECFDF5] text-[#047857]'
                     : isWrongSelected
                       ? 'border-[#B91C1C] bg-[#FEF2F2] text-[#B91C1C]'
                       : selected
-                        ? 'border-[#0F766E] bg-[#0F766E]/5 text-[#0F766E]'
+                        ? 'border-[#0F766E] bg-[#0F766E]/5 text-[#0F766E] shadow-xs'
                         : 'border-[#E7E5E0] bg-[#FAF9F6] text-[#111827] hover:border-[#0F766E]/50'
                 }`}
               >
-                <span>{opt}</span>
+                <span className="flex min-w-0 items-center gap-3">
+                  <span
+                    aria-hidden="true"
+                    className={`inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md border font-mono text-xs font-bold ${
+                      isRightOpt
+                        ? 'border-[#047857]/40 bg-white text-[#047857]'
+                        : isWrongSelected
+                          ? 'border-[#B91C1C]/40 bg-white text-[#B91C1C]'
+                          : selected
+                            ? 'border-[#0F766E] bg-[#0F766E] text-white'
+                            : 'border-[#E7E5E0] bg-white text-[#6B7280]'
+                    }`}
+                  >
+                    {letter}
+                  </span>
+                  <span className="break-words">{opt}</span>
+                </span>
+                {isRightOpt && <CheckCircle2 className="h-4 w-4 shrink-0 text-[#047857]" aria-hidden="true" />}
+                {isWrongSelected && <XCircle className="h-4 w-4 shrink-0 text-[#B91C1C]" aria-hidden="true" />}
               </button>
             );
           })}
@@ -140,11 +159,17 @@ export function QuizQuestionRenderer({
                   type="button"
                   disabled={checked}
                   onClick={() => onRemoveTileAt(pos)}
-                  className={`rounded-lg border border-[#0F766E] bg-white ${
+                  title={uiLang === 'tr' ? 'Kaldırmak için tıkla' : 'Tap to remove'}
+                  className={`inline-flex items-center gap-1.5 rounded-lg border border-[#0F766E] bg-white ${
                     compact ? 'px-2.5 py-1 text-xs' : 'px-3 py-1.5 text-sm'
-                  } font-semibold text-[#0F766E] cursor-pointer`}
+                  } font-semibold text-[#0F766E] shadow-2xs hover:bg-[#FEF2F2] hover:border-[#B91C1C]/40 hover:text-[#B91C1C] transition-colors cursor-pointer`}
                 >
-                  {question.tiles?.[tileIdx]}
+                  <span>{question.tiles?.[tileIdx]}</span>
+                  {!checked && (
+                    <span aria-hidden="true" className="text-[11px] opacity-60">
+                      ×
+                    </span>
+                  )}
                 </button>
               ))
             )}

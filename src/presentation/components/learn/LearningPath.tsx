@@ -132,7 +132,7 @@ export function LearningPath({
         {/* Card 1: Total Units Completed for Active Language */}
         <div
           data-testid="summary-card-completed"
-          className="flex flex-col justify-between gap-4 rounded-2xl border border-[#E7E5E0] bg-white p-5 sm:p-6"
+          className="studio-card flex flex-col justify-between gap-4 rounded-2xl border border-[#E7E5E0] bg-white p-5 sm:p-6"
         >
           <div className="flex items-start justify-between gap-4">
             <div className="min-w-0">
@@ -193,7 +193,7 @@ export function LearningPath({
         {/* Card 2: Next Milestone for Active Language */}
         <div
           data-testid="summary-card-milestone"
-          className="flex flex-col justify-between gap-4 rounded-2xl border border-[#E7E5E0] bg-white p-5 sm:p-6"
+          className="studio-card flex flex-col justify-between gap-4 rounded-2xl border border-[#E7E5E0] bg-white p-5 sm:p-6"
         >
           <div className="flex items-start justify-between gap-4">
             <div className="min-w-0 flex-1">
@@ -459,7 +459,7 @@ export function LearningPath({
                 {/* Unit Card + Subtle Progress Bar Directly Beneath Card */}
                 <div className="min-w-0 flex-1">
                   <div
-                    className={`rounded-2xl border bg-white p-6 transition-colors ${
+                    className={`studio-card rounded-2xl border bg-white p-6 transition-all ${
                       isCurrent
                         ? 'border-[#0F766E]/45'
                         : 'border-[#E7E5E0] hover:border-[#0F766E]/40'

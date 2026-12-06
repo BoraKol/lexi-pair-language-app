@@ -1,13 +1,16 @@
 import { Suspense, lazy, useCallback, useState } from 'react';
+import { motion } from 'motion/react';
 import { Toaster, toast } from 'sonner';
 import { useTheme } from './application/hooks/useTheme';
 import { useUiLanguage } from './application/hooks/useUiLanguage';
 import { useWorkspaceState } from './application/hooks/useWorkspaceState';
+import { EASE_OUT_EXPO } from './domain/constants/language';
 import { formatMilestoneCopy, type MilestoneAchievement } from './domain/engine/milestones';
 import type { AppTab, GoalPatch, PeerProfile, Unit } from './domain/types/language';
 import { AI_PARTNERS_BY_LANG } from './infrastructure/data/demoCommunityData';
 import { ErrorBoundary } from './presentation/components/common/ErrorBoundary';
 import { LandingPage } from './presentation/components/landing/LandingPage';
+import { MobileBottomNav } from './presentation/components/layout/MobileBottomNav';
 import { TargetLanguageBar } from './presentation/components/layout/TargetLanguageBar';
 import { WorkspaceHeader } from './presentation/components/layout/WorkspaceHeader';
 import { LanguageCompletionCelebration } from './presentation/components/learn/LanguageCompletionCelebration';
@@ -209,7 +212,14 @@ export default function App() {
           onStartDemo={handleStartDemo}
         />
       ) : (
-        <div className="min-h-dvh bg-[#FAF9F6] text-[#111827] flex flex-col overflow-x-clip pb-[env(safe-area-inset-bottom)]">
+        <div className="min-h-dvh bg-[#FAF9F6] text-[#111827] flex flex-col overflow-x-clip pb-[calc(64px+env(safe-area-inset-bottom))] md:pb-[env(safe-area-inset-bottom)]">
+          <a
+            href="#main-content"
+            className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-[#0F766E] focus:px-4 focus:py-2 focus:text-xs focus:font-semibold focus:text-white"
+          >
+            {uiLang === 'tr' ? 'Ana içeriğe geç' : 'Skip to main content'}
+          </a>
+
           <WorkspaceHeader
             uiLang={uiLang}
             theme={theme}
@@ -230,10 +240,20 @@ export default function App() {
             uiLang={uiLang}
             user={workspace.user}
             onSelectTargetLang={handleUpdateGoal}
+            onOpenProfile={() => handleNavigateTab('profile')}
           />
 
-          <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-8 sm:py-8">
+          <main
+            id="main-content"
+            className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-8 sm:py-8"
+          >
             <Suspense fallback={<ViewFallback />}>
+              <motion.div
+                key={`${activeTab}-${activeUnit?.id ?? 'root'}-${activeRoom?.unit.id ?? 'lobby'}`}
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.2, ease: [...EASE_OUT_EXPO] }}
+              >
               {activeTab === 'learn' &&
                 (!activeUnit ? (
                   <LearningPath
@@ -366,8 +386,17 @@ export default function App() {
                   onSignOut={handleSignOut}
                 />
               )}
+              </motion.div>
             </Suspense>
           </main>
+
+          <MobileBottomNav
+            uiLang={uiLang}
+            activeTab={activeTab}
+            dueNotesCount={workspace.dueNotesCount}
+            showReviewNowBadge={workspace.showReviewNowBadge}
+            onNavigateTab={handleNavigateTab}
+          />
         </div>
       )}
 

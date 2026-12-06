@@ -1,10 +1,12 @@
-import { useCallback, useMemo, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
   ArrowLeft,
   ArrowRight,
   BookmarkCheck,
   BookmarkPlus,
+  Check,
+  Copy,
   Eye,
   EyeOff,
   MessageSquareText,
@@ -49,6 +51,33 @@ export function UnitPlayer({
   const [writingBody, setWritingBody] = useState('');
   const [writingError, setWritingError] = useState('');
   const [submittingWriting, setSubmittingWriting] = useState(false);
+  const [copiedId, setCopiedId] = useState<string | null>(null);
+  const copyTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current !== null) {
+        window.clearTimeout(copyTimerRef.current);
+      }
+    };
+  }, []);
+
+  const handleCopyPhrase = useCallback(
+    async (id: string, phrase: string) => {
+      try {
+        await navigator.clipboard.writeText(phrase);
+        setCopiedId(id);
+        toast.success(uiLang === 'tr' ? 'İfade panoya kopyalandı.' : 'Phrase copied to clipboard.');
+        if (copyTimerRef.current !== null) {
+          window.clearTimeout(copyTimerRef.current);
+        }
+        copyTimerRef.current = window.setTimeout(() => setCopiedId(null), 1800);
+      } catch {
+        // Clipboard unavailable in restricted contexts
+      }
+    },
+    [uiLang]
+  );
 
   const savedPhraseSet = useMemo(() => {
     const set = new Set<string>();
@@ -93,6 +122,45 @@ export function UnitPlayer({
     onIncorrectAnswer: handleIncorrectQuizAnswer,
     onFinish: handleFinishQuiz,
   });
+
+  const {
+    checked: quizChecked,
+    finished: quizFinished,
+    currentQuestion,
+    setSelectedOption,
+    nextQuestion,
+  } = quiz;
+
+  useEffect(() => {
+    if (step !== 2 || quizFinished || !currentQuestion) return;
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      const tag = (event.target as HTMLElement | null)?.tagName;
+      const inEditable = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+
+      if (quizChecked && event.key === 'Enter') {
+        event.preventDefault();
+        nextQuestion();
+        return;
+      }
+
+      if (
+        !quizChecked &&
+        !inEditable &&
+        currentQuestion.type === 'multiple-choice' &&
+        currentQuestion.options
+      ) {
+        const idx = Number(event.key) - 1;
+        if (idx >= 0 && idx < currentQuestion.options.length) {
+          event.preventDefault();
+          setSelectedOption(currentQuestion.options[idx]);
+        }
+      }
+    };
+
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [step, quizFinished, currentQuestion, quizChecked, nextQuestion, setSelectedOption]);
 
   const handleSubmitWriting = async (e: FormEvent) => {
     e.preventDefault();
@@ -168,15 +236,16 @@ export function UnitPlayer({
                   role="tab"
                   aria-selected={active}
                   onClick={() => setStep(s.idx)}
-                  className={`sm:flex-1 min-h-[38px] rounded-lg px-3 py-2 text-xs font-semibold transition-colors whitespace-nowrap truncate cursor-pointer ${
+                  className={`sm:flex-1 inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold transition-colors whitespace-nowrap truncate cursor-pointer ${
                     active
-                      ? 'bg-[#0F766E] text-white'
+                      ? 'bg-[#0F766E] text-white shadow-xs'
                       : visited
                         ? 'bg-[#ECFDF5] text-[#047857]'
                         : 'text-[#4B5563] hover:bg-[#FAF9F6] hover:text-[#111827]'
                   }`}
                 >
-                  {s.label}
+                  {visited && <Check className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />}
+                  <span className="truncate">{s.label}</span>
                 </button>
               );
             })}
@@ -274,7 +343,21 @@ export function UnitPlayer({
                       </div>
                     </div>
 
-                    <div className="mt-4 flex justify-end">
+                    <div className="mt-4 flex items-center justify-end gap-2">
+                      <button
+                        type="button"
+                        onClick={() => void handleCopyPhrase(item.id, item.phrase)}
+                        aria-label={`${uiLang === 'tr' ? 'Kopyala' : 'Copy'}: ${item.phrase}`}
+                        title={uiLang === 'tr' ? 'İfadeyi kopyala' : 'Copy phrase'}
+                        className="inline-flex items-center justify-center rounded-lg border border-[#E7E5E0] bg-[#FAF9F6] p-1.5 text-[#4B5563] hover:border-[#0F766E] hover:text-[#0F766E] transition-colors cursor-pointer"
+                      >
+                        {copiedId === item.id ? (
+                          <Check className="h-3.5 w-3.5 text-[#047857]" aria-hidden="true" />
+                        ) : (
+                          <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                        )}
+                      </button>
+
                       <button
                         type="button"
                         onClick={() => onSaveVocab(item, unit.id)}
@@ -342,11 +425,21 @@ export function UnitPlayer({
               {unit.dialogue.lines.map((line, idx) => (
                 <div
                   key={idx}
-                  className={`rounded-xl border border-[#E7E5E0] p-4 ${
+                  className={`flex items-start gap-3 rounded-xl border border-[#E7E5E0] p-4 ${
                     idx % 2 === 0 ? 'bg-[#FAF9F6]' : 'bg-white'
                   }`}
                 >
-                  <div className="min-w-0">
+                  <div
+                    aria-hidden="true"
+                    className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full border text-xs font-bold ${
+                      idx % 2 === 0
+                        ? 'border-[#0F766E]/30 bg-[#ECFDF5] text-[#047857]'
+                        : 'border-[#FDE68A] bg-[#FFFBEB] text-[#B45309]'
+                    }`}
+                  >
+                    {line.speaker.slice(0, 1).toUpperCase()}
+                  </div>
+                  <div className="min-w-0 flex-1">
                     <p className="text-xs font-semibold text-[#0F766E]">
                       {line.speaker}{' '}
                       <span className="font-normal text-[#4B5563]">· {line.role[uiLang]}</span>

@@ -100,6 +100,55 @@ html.dark {
   button, a, input, select, textarea {
     outline-color: var(--accent-teal-text);
   }
+
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid var(--accent-teal-text);
+    outline-offset: 2px;
+  }
+
+  button:not(:disabled):active {
+    transform: translateY(0.5px);
+  }
+}
+
+/* Studio surface elevation & custom slim scrollbars */
+.studio-card {
+  box-shadow:
+    0 1px 2px rgba(17, 24, 39, 0.03),
+    0 8px 24px -14px rgba(17, 24, 39, 0.05);
+}
+
+html.dark .studio-card {
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.28),
+    0 10px 28px -16px rgba(0, 0, 0, 0.45);
+}
+
+.studio-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--surface-border-strong) transparent;
+}
+
+.studio-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.studio-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.studio-scroll::-webkit-scrollbar-thumb {
+  background-color: var(--surface-border-strong);
+  border-radius: 9999px;
+}
+
+.studio-scroll::-webkit-scrollbar-thumb:hover {
+  background-color: var(--ink-faint);
 }
 
 /* High-contrast Night Study Studio mappings driven by CSS variables */
@@ -181,6 +230,21 @@ html.dark .text-\[\#B91C1C\] {
 
 html.dark .bg-\[\#ECFDF5\] {
   background-color: var(--tint-success-bg);
+}
+
+html.dark .bg-\[\#F3F1EC\] {
+  background-color: var(--surface-elevated);
+}
+
+html.dark .bg-\[\#0F766E\]\/5,
+html.dark .bg-\[\#0F766E\]\/\[0\.04\] {
+  background-color: rgba(20, 184, 166, 0.11);
+}
+
+html.dark .border-\[\#0F766E\]\/25,
+html.dark .border-\[\#0F766E\]\/30,
+html.dark .border-\[\#0F766E\]\/45 {
+  border-color: rgba(45, 212, 191, 0.38);
 }
 
 html.dark .text-\[\#047857\] {

@@ -1,4 +1,4 @@
-import { Flame } from 'lucide-react';
+import { BookMarked, BookOpen, Flame, MessageSquareText, User, Users } from 'lucide-react';
 import { toast } from 'sonner';
 import type { DailyGoalProgress, StudyStreakStats } from '../../../domain/engine/analyticsEngine';
 import type { ThemeMode } from '../../../domain/engine/theme';
@@ -43,12 +43,12 @@ export function WorkspaceHeader({
 }: WorkspaceHeaderProps) {
   const copy = UI_COPY[uiLang];
 
-  const navItems: { id: AppTab; label: string }[] = [
-    { id: 'learn', label: copy.nav.curriculum },
-    { id: 'practice', label: copy.nav.practice },
-    { id: 'community', label: copy.nav.community },
-    { id: 'notebook', label: copy.nav.notebook },
-    { id: 'profile', label: copy.nav.profile },
+  const navItems: { id: AppTab; label: string; icon: typeof BookOpen }[] = [
+    { id: 'learn', label: copy.nav.curriculum, icon: BookOpen },
+    { id: 'practice', label: copy.nav.practice, icon: MessageSquareText },
+    { id: 'community', label: copy.nav.community, icon: Users },
+    { id: 'notebook', label: copy.nav.notebook, icon: BookMarked },
+    { id: 'profile', label: copy.nav.profile, icon: User },
   ];
 
   const handleSelectGoal = (nextGoal: LearningGoal) => {
@@ -85,33 +85,30 @@ export function WorkspaceHeader({
 
         <nav
           aria-label={uiLang === 'tr' ? 'Çalışma alanı sekmeleri' : 'Workspace tabs'}
-          className="hidden md:flex items-center gap-5 lg:gap-6 text-sm font-medium"
+          className="hidden md:flex items-center gap-1 rounded-xl border border-[#E7E5E0] bg-white p-1 text-xs lg:text-sm font-medium"
         >
           {navItems.map((item) => {
+            const Icon = item.icon;
             const active = activeTab === item.id;
             const showBadge = item.id === 'notebook' && showReviewNowBadge;
             return (
               <button
                 key={item.id}
                 type="button"
+                aria-current={active ? 'page' : undefined}
                 onClick={() =>
                   onNavigateTab(item.id, {
                     openReview: item.id === 'notebook' && showReviewNowBadge,
                   })
                 }
-                className={`inline-flex items-center gap-1.5 py-1 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 lg:px-3 py-1.5 transition-all whitespace-nowrap shrink-0 cursor-pointer ${
                   active
-                    ? 'text-[#0F766E] font-semibold'
-                    : 'text-[#4B5563] hover:text-[#111827]'
+                    ? 'bg-[#0F766E] text-white font-semibold shadow-xs'
+                    : 'text-[#4B5563] hover:bg-[#FAF9F6] hover:text-[#111827]'
                 }`}
               >
-                <span
-                  className={
-                    active ? 'underline decoration-2 underline-offset-[10px]' : undefined
-                  }
-                >
-                  {item.label}
-                </span>
+                <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span>{item.label}</span>
                 {showBadge && (
                   <span
                     data-testid="notebook-review-badge"
@@ -120,10 +117,17 @@ export function WorkspaceHeader({
                         ? `${dueNotesCount} not tekrar bekliyor`
                         : `${dueNotesCount} notes due for review`
                     }
-                    className="inline-flex items-center gap-1 rounded-md border border-[#FDE68A] bg-[#FFFBEB] px-1.5 py-0.5 text-[10px] font-semibold leading-none text-[#B45309] tabular-nums"
+                    className={`inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-[10px] font-semibold leading-none tabular-nums ${
+                      active
+                        ? 'border-white/30 bg-white/15 text-white'
+                        : 'border-[#FDE68A] bg-[#FFFBEB] text-[#B45309]'
+                    }`}
                   >
-                    <span className="h-1.5 w-1.5 rounded-full bg-[#D97706]" aria-hidden="true" />
-                    <span>{copy.nav.reviewNow}</span>
+                    <span
+                      className={`h-1.5 w-1.5 rounded-full ${active ? 'bg-[#FDE68A]' : 'bg-[#D97706]'}`}
+                      aria-hidden="true"
+                    />
+                    <span className="hidden xl:inline">{copy.nav.reviewNow}</span>
                     <span>({dueNotesCount})</span>
                   </span>
                 )}
@@ -204,43 +208,6 @@ export function WorkspaceHeader({
           )}
         </div>
       </div>
-
-      {/* Mobile horizontal navigation strip */}
-      <nav
-        aria-label={uiLang === 'tr' ? 'Mobil gezinme' : 'Mobile navigation'}
-        className="flex md:hidden items-center gap-1.5 overflow-x-auto no-scrollbar border-t border-[#E7E5E0] px-3 py-2 text-xs font-semibold"
-      >
-        {navItems.map((item) => {
-          const active = activeTab === item.id;
-          const showBadge = item.id === 'notebook' && showReviewNowBadge;
-          return (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() =>
-                onNavigateTab(item.id, {
-                  openReview: item.id === 'notebook' && showReviewNowBadge,
-                })
-              }
-              className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-lg px-3 py-1.5 whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
-                active ? 'bg-[#0F766E] text-white' : 'text-[#4B5563] hover:text-[#111827]'
-              }`}
-            >
-              <span>{item.label}</span>
-              {showBadge && (
-                <span
-                  data-testid="notebook-review-badge-mobile"
-                  className="inline-flex items-center gap-1 rounded border border-[#FDE68A] bg-[#FFFBEB] px-1.5 py-0.5 text-[10px] font-semibold leading-none text-[#B45309] tabular-nums"
-                >
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#D97706]" aria-hidden="true" />
-                  <span>{copy.nav.reviewNow}</span>
-                  <span>({dueNotesCount})</span>
-                </span>
-              )}
-            </button>
-          );
-        })}
-      </nav>
     </header>
   );
 }

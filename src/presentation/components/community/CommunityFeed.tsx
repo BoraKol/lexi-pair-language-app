@@ -204,7 +204,7 @@ export function CommunityFeed({
 
       <form
         onSubmit={handlePublish}
-        className="rounded-2xl border border-[#E7E5E0] bg-white p-5 sm:p-6"
+        className="studio-card rounded-2xl border border-[#E7E5E0] bg-white p-5 sm:p-6"
         noValidate
       >
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -248,11 +248,14 @@ export function CommunityFeed({
           </p>
         )}
 
-        <div className="mt-4 flex justify-end">
+        <div className="mt-4 flex items-center justify-between gap-3">
+          <span className="text-xs text-[#6B7280] tabular-nums">
+            {body.trim().length} / 1200
+          </span>
           <button
             type="submit"
             disabled={publishing}
-            className="inline-flex min-h-[42px] items-center gap-2 rounded-lg bg-[#0F766E] px-5 py-2.5 text-xs sm:text-sm font-semibold text-white hover:bg-[#115E59] transition-colors disabled:opacity-60 cursor-pointer"
+            className="inline-flex min-h-[42px] items-center gap-2 rounded-xl bg-[#0F766E] px-5 py-2.5 text-xs sm:text-sm font-semibold text-white hover:bg-[#115E59] transition-colors disabled:opacity-60 cursor-pointer"
           >
             <Send className="h-3.5 w-3.5" aria-hidden="true" />
             <span>{copy.publishPost}</span>
@@ -274,24 +277,32 @@ export function CommunityFeed({
             return (
               <article
                 key={post.id}
-                className="rounded-2xl border border-[#E7E5E0] bg-white p-5 sm:p-6"
+                className="studio-card rounded-2xl border border-[#E7E5E0] bg-white p-5 sm:p-6"
               >
-                <div className="min-w-0">
-                  <div className="flex flex-wrap items-center gap-2 text-xs text-[#4B5563]">
-                    <span className="font-semibold text-[#111827]">{post.authorName}</span>
-                    <span aria-hidden="true">·</span>
-                    <span>
-                      {uiLang === 'tr' ? 'Ana Dili' : 'Native'}:{' '}
-                      {LANGUAGE_META[post.authorNativeLang].shortCode}
-                    </span>
-                    <span aria-hidden="true">·</span>
-                    <span className="font-semibold text-[#0F766E]">
-                      {LANGUAGE_META[post.targetLang].nativeName}
-                    </span>
-                    <span aria-hidden="true">·</span>
-                    <span>{post.unitTitle}</span>
+                <div className="flex items-start gap-3">
+                  <div
+                    aria-hidden="true"
+                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#0F766E]/25 bg-[#ECFDF5] text-xs font-bold text-[#047857]"
+                  >
+                    {post.authorName.slice(0, 1).toUpperCase()}
                   </div>
-                  <p className="mt-1 text-xs text-[#4B5563]">{post.promptText}</p>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-2 text-xs text-[#4B5563]">
+                      <span className="font-semibold text-[#111827]">{post.authorName}</span>
+                      <span aria-hidden="true">·</span>
+                      <span>
+                        {uiLang === 'tr' ? 'Ana Dili' : 'Native'}:{' '}
+                        {LANGUAGE_META[post.authorNativeLang].shortCode}
+                      </span>
+                      <span aria-hidden="true">·</span>
+                      <span className="font-semibold text-[#0F766E]">
+                        {LANGUAGE_META[post.targetLang].nativeName}
+                      </span>
+                      <span aria-hidden="true">·</span>
+                      <span>{post.unitTitle}</span>
+                    </div>
+                    <p className="mt-1 text-xs text-[#4B5563]">{post.promptText}</p>
+                  </div>
                 </div>
 
                 <p className="mt-4 break-words rounded-xl bg-[#FAF9F6] p-4 text-base leading-relaxed text-[#111827]">

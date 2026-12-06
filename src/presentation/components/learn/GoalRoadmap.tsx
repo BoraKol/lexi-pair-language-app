@@ -63,7 +63,7 @@ export function GoalRoadmap({
     <section
       data-testid="goal-roadmap"
       aria-labelledby="goal-roadmap-heading"
-      className="rounded-2xl border border-[#E7E5E0] bg-white p-5 sm:p-6"
+      className="studio-card rounded-2xl border border-[#E7E5E0] bg-white p-5 sm:p-6"
     >
       {/* Header Row */}
       <div className="flex flex-col gap-3 border-b border-[#E7E5E0] pb-4 sm:flex-row sm:items-end sm:justify-between">

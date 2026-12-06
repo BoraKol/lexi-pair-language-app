@@ -239,7 +239,7 @@ export function ProfileStats({
         </div>
       </div>
 
-      <div className="flex flex-col gap-5 rounded-2xl border border-[#E7E5E0] bg-white p-5 sm:flex-row sm:items-center sm:justify-between">
+      <div className="studio-card flex flex-col gap-5 rounded-2xl border border-[#E7E5E0] bg-white p-5 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-4">
           <div
             className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border ${
@@ -321,7 +321,7 @@ export function ProfileStats({
       />
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="flex items-center justify-between gap-3 rounded-2xl border border-[#E7E5E0] bg-white p-5">
+        <div className="studio-card flex items-center justify-between gap-3 rounded-2xl border border-[#E7E5E0] bg-white p-5">
           <div>
             <p className="text-xs font-medium text-[#4B5563]">{copy.completedUnits}</p>
             <p className="mt-2 font-sans text-3xl font-bold tracking-tight text-[#111827] tabular-nums">
@@ -337,7 +337,7 @@ export function ProfileStats({
           />
         </div>
 
-        <div className="flex items-center justify-between gap-3 rounded-2xl border border-[#E7E5E0] bg-white p-5">
+        <div className="studio-card flex items-center justify-between gap-3 rounded-2xl border border-[#E7E5E0] bg-white p-5">
           <div>
             <p className="text-xs font-medium text-[#4B5563]">{copy.quizAccuracy}</p>
             <p className="mt-2 font-sans text-3xl font-bold tracking-tight text-[#0F766E] tabular-nums">
@@ -358,7 +358,7 @@ export function ProfileStats({
           )}
         </div>
 
-        <div className="rounded-2xl border border-[#E7E5E0] bg-white p-5">
+        <div className="studio-card rounded-2xl border border-[#E7E5E0] bg-white p-5">
           <p className="text-xs font-medium text-[#4B5563]">
             {copy.correctionsGiven} / {copy.correctionsReceived}
           </p>
@@ -369,7 +369,7 @@ export function ProfileStats({
           </p>
         </div>
 
-        <div className="rounded-2xl border border-[#E7E5E0] bg-white p-5">
+        <div className="studio-card rounded-2xl border border-[#E7E5E0] bg-white p-5">
           <p className="text-xs font-medium text-[#4B5563]">{copy.savedNotes}</p>
           <p className="mt-2 font-sans text-3xl font-bold tracking-tight text-[#111827] tabular-nums">
             {user.savedNotes.length}
@@ -377,7 +377,7 @@ export function ProfileStats({
         </div>
       </div>
 
-      <div className="rounded-2xl border border-[#E7E5E0] bg-white p-5 sm:p-6">
+      <div className="studio-card rounded-2xl border border-[#E7E5E0] bg-white p-5 sm:p-6">
         <div className="flex flex-col gap-4 border-b border-[#E7E5E0] pb-5 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <h2 className="font-serif text-xl font-semibold text-[#111827]">

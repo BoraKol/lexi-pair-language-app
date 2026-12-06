@@ -3,9 +3,9 @@ import {
   ArrowLeft,
   BookmarkPlus,
   CheckCircle2,
-  Circle,
   Loader2,
   PenLine,
+  Plus,
   Send,
 } from 'lucide-react';
 import { toast } from 'sonner';
@@ -142,6 +142,7 @@ export function PracticeRoom({
   const [correctionError, setCorrectionError] = useState('');
 
   const bottomRef = useRef<HTMLDivElement | null>(null);
+  const inputRef = useRef<HTMLInputElement | null>(null);
   const activeRequestRef = useRef<AbortController | null>(null);
   const langUnits = useMemo(() => getUnitsByLang(unit.lang), [unit.lang]);
 
@@ -366,6 +367,7 @@ export function PracticeRoom({
       if (activeRequestRef.current === controller) {
         activeRequestRef.current = null;
         setSending(false);
+        window.requestAnimationFrame(() => inputRef.current?.focus());
       }
     }
   };
@@ -540,24 +542,22 @@ export function PracticeRoom({
               <button
                 key={tw.label}
                 type="button"
-                onClick={() =>
-                  setDraft((prev) =>
-                    prev
-                      ? `${prev} ${tw.label.replace(' …', '')}`
-                      : tw.label.replace(' …', '')
-                  )
-                }
+                onClick={() => {
+                  const snippet = tw.label.replace(' …', '').replace(/\s*\(.*?\)\s*/g, '').trim() || tw.label;
+                  setDraft((prev) => (prev ? `${prev} ${snippet}` : snippet));
+                  inputRef.current?.focus();
+                }}
                 title={uiLang === 'tr' ? 'Mesaja eklemek için tıkla' : 'Click to insert into draft'}
                 className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
                   done
                     ? 'border-[#047857]/30 bg-[#ECFDF5] text-[#047857]'
-                    : 'border-[#E7E5E0] bg-[#FAF9F6] text-[#111827] hover:border-[#0F766E]'
+                    : 'border-[#E7E5E0] bg-[#FAF9F6] text-[#111827] hover:border-[#0F766E] hover:text-[#0F766E]'
                 }`}
               >
                 {done ? (
                   <CheckCircle2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 ) : (
-                  <Circle className="h-3.5 w-3.5 shrink-0 text-[#9CA3AF]" aria-hidden="true" />
+                  <Plus className="h-3 w-3 shrink-0 text-[#0F766E]" aria-hidden="true" />
                 )}
                 <span>{tw.label}</span>
               </button>
@@ -572,18 +572,24 @@ export function PracticeRoom({
         )}
       </div>
 
-      <div className="rounded-2xl border border-[#E7E5E0] bg-white p-3.5 sm:p-6">
-        <div className="h-[52dvh] min-h-[280px] max-h-[540px] space-y-4 overflow-y-auto pr-1 pb-2">
+      <div className="studio-card rounded-2xl border border-[#E7E5E0] bg-white p-3.5 sm:p-6">
+        <div className="studio-scroll h-[52dvh] min-h-[280px] max-h-[540px] space-y-4 overflow-y-auto pr-1.5 pb-2">
           {messages.map((msg) => (
             <div
               key={msg.id}
-              className={`flex flex-col ${msg.isSelf ? 'items-end' : 'items-start'}`}
+              className={`flex items-start gap-2.5 ${msg.isSelf ? 'justify-end' : 'justify-start'}`}
             >
+              {!msg.isSelf && (
+                <div className="hidden sm:block pt-0.5 shrink-0">
+                  <PeerAvatar peer={peer} sizeClass="h-8 w-8" />
+                </div>
+              )}
+
               <div
                 className={`w-full max-w-xl rounded-2xl border p-3.5 sm:p-4 ${
                   msg.isSelf
-                    ? 'border-[#0F766E]/25 bg-[#0F766E]/[0.04]'
-                    : 'border-[#E7E5E0] bg-[#FAF9F6]'
+                    ? 'rounded-tr-sm border-[#0F766E]/25 bg-[#0F766E]/[0.04]'
+                    : 'rounded-tl-sm border-[#E7E5E0] bg-[#FAF9F6]'
                 }`}
               >
                 <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#4B5563]">
@@ -701,9 +707,14 @@ export function PracticeRoom({
           ))}
 
           {sending && (
-            <div className="flex items-center gap-2 text-xs text-[#4B5563]">
-              <Loader2 className="h-3.5 w-3.5 animate-spin text-[#0F766E]" aria-hidden="true" />
-              <span>{copy.aiThinking}</span>
+            <div className="flex items-center gap-2.5">
+              <div className="hidden sm:block shrink-0">
+                <PeerAvatar peer={peer} sizeClass="h-8 w-8" />
+              </div>
+              <div className="inline-flex items-center gap-2 rounded-2xl rounded-tl-sm border border-[#E7E5E0] bg-[#FAF9F6] px-3.5 py-2.5 text-xs font-medium text-[#4B5563]">
+                <Loader2 className="h-3.5 w-3.5 animate-spin text-[#0F766E]" aria-hidden="true" />
+                <span>{copy.aiThinking}</span>
+              </div>
             </div>
           )}
 
@@ -723,12 +734,13 @@ export function PracticeRoom({
           <label className="min-w-0 flex-1">
             <span className="sr-only">{copy.sendPlaceholder}</span>
             <input
+              ref={inputRef}
               type="text"
               value={draft}
               onChange={(e) => setDraft(e.target.value)}
               placeholder={copy.sendPlaceholder}
               disabled={sending}
-              className="w-full min-h-[44px] rounded-xl border border-[#E7E5E0] bg-[#FAF9F6] px-3.5 py-2.5 text-sm text-[#111827]"
+              className="w-full min-h-[44px] rounded-xl border border-[#E7E5E0] bg-[#FAF9F6] px-3.5 py-2.5 text-sm text-[#111827] focus:border-[#0F766E] transition-colors"
             />
           </label>
           <button

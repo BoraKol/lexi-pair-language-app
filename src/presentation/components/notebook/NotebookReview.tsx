@@ -1,4 +1,5 @@
-import { useMemo, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import {
   BookMarked,
   Layers,
@@ -8,7 +9,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import { useNowTick } from '../../../application/hooks/useNowTick';
-import { FILTER_LANG_OPTIONS, LANG_CODES } from '../../../domain/constants/language';
+import { EASE_OUT_EXPO, FILTER_LANG_OPTIONS, LANG_CODES } from '../../../domain/constants/language';
 import { computeNotebookMastery } from '../../../domain/engine/analyticsEngine';
 import { countDueNotes, sortNotesForReview } from '../../../domain/engine/srsEngine';
 import type { LangCode, SavedNote, SrsRating, UiLang } from '../../../domain/types/language';
@@ -118,13 +119,47 @@ export function NotebookReview({
     setShowAddForm(false);
   };
 
-  const handleRate = (rating: SrsRating) => {
-    if (!activeCard) return;
-    onRateNote(activeCard.id, rating);
-    setSessionRatedIds((prev) => [...prev, activeCard.id]);
-    setRevealed(false);
-    setReviewIndex(0);
-  };
+  const handleRate = useCallback(
+    (rating: SrsRating) => {
+      if (!activeCard) return;
+      onRateNote(activeCard.id, rating);
+      setSessionRatedIds((prev) => [...prev, activeCard.id]);
+      setRevealed(false);
+      setReviewIndex(0);
+    },
+    [activeCard, onRateNote]
+  );
+
+  useEffect(() => {
+    if (view !== 'review' || !activeCard) return;
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      const tag = (event.target as HTMLElement | null)?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+
+      if (!revealed && (event.key === ' ' || event.key === 'Enter')) {
+        event.preventDefault();
+        setRevealed(true);
+        return;
+      }
+
+      if (revealed) {
+        if (event.key === '1') {
+          event.preventDefault();
+          handleRate('hard');
+        } else if (event.key === '2') {
+          event.preventDefault();
+          handleRate('good');
+        } else if (event.key === '3') {
+          event.preventDefault();
+          handleRate('easy');
+        }
+      }
+    };
+
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [view, activeCard, revealed, handleRate]);
 
   const sourceLabel = (source: SavedNote['source']): string => {
     const map: Record<SavedNote['source'], { tr: string; en: string }> = {
@@ -488,7 +523,7 @@ export function NotebookReview({
               </button>
             </div>
           ) : (
-            <div className="rounded-2xl border border-[#E7E5E0] bg-white p-6 sm:p-8">
+            <div className="studio-card rounded-2xl border border-[#E7E5E0] bg-white p-6 sm:p-8">
               <div className="flex items-center justify-between text-xs font-semibold text-[#4B5563] tabular-nums">
                 <span className="text-[#0F766E]">
                   {LANGUAGE_META[activeCard.lang].nativeName} · {sourceLabel(activeCard.source)}
@@ -504,24 +539,36 @@ export function NotebookReview({
                 />
               </div>
 
-              <div className="my-8 text-center">
-                <p className="font-serif text-2xl sm:text-3xl font-semibold text-[#111827]">
-                  {activeCard.front}
-                </p>
-                {activeCard.transliteration && (
-                  <p className="mt-2 font-mono text-sm text-[#0F766E]">
-                    {activeCard.transliteration}
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.div
+                  key={activeCard.id}
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -8 }}
+                  transition={{ duration: 0.18, ease: [...EASE_OUT_EXPO] }}
+                  className="my-8 text-center"
+                >
+                  <p className="font-serif text-2xl sm:text-3xl font-semibold text-[#111827]">
+                    {activeCard.front}
                   </p>
-                )}
-              </div>
+                  {activeCard.transliteration && (
+                    <p className="mt-2 font-mono text-sm text-[#0F766E]">
+                      {activeCard.transliteration}
+                    </p>
+                  )}
+                </motion.div>
+              </AnimatePresence>
 
               {!revealed ? (
                 <button
                   type="button"
                   onClick={() => setRevealed(true)}
-                  className="min-h-[44px] w-full rounded-xl bg-[#0F766E] py-3 text-sm font-semibold text-white hover:bg-[#115E59] transition-colors cursor-pointer"
+                  className="inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-xl bg-[#0F766E] py-3 text-sm font-semibold text-white hover:bg-[#115E59] transition-colors cursor-pointer"
                 >
-                  {copy.revealAnswer}
+                  <span>{copy.revealAnswer}</span>
+                  <kbd className="hidden sm:inline-block rounded bg-white/15 px-1.5 py-0.5 font-mono text-[10px] font-medium">
+                    Space
+                  </kbd>
                 </button>
               ) : (
                 <div className="space-y-5 border-t border-[#E7E5E0] pt-5">
@@ -538,23 +585,32 @@ export function NotebookReview({
                     <button
                       type="button"
                       onClick={() => handleRate('hard')}
-                      className="min-h-[42px] rounded-xl border border-[#B91C1C]/30 bg-[#FEF2F2] px-2.5 py-2.5 text-xs font-semibold text-[#B91C1C] hover:bg-[#FEE2E2] transition-colors cursor-pointer"
+                      className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-[#B91C1C]/30 bg-[#FEF2F2] px-2.5 py-2.5 text-xs font-semibold text-[#B91C1C] hover:bg-[#FEE2E2] transition-colors cursor-pointer"
                     >
-                      {copy.rateHard}
+                      <span>{copy.rateHard}</span>
+                      <kbd className="hidden sm:inline-block rounded bg-[#B91C1C]/10 px-1.5 py-0.5 font-mono text-[10px]">
+                        1
+                      </kbd>
                     </button>
                     <button
                       type="button"
                       onClick={() => handleRate('good')}
-                      className="min-h-[42px] rounded-xl border border-[#D97706]/30 bg-[#FFFBEB] px-2.5 py-2.5 text-xs font-semibold text-[#B45309] hover:bg-[#FEF3C7] transition-colors cursor-pointer"
+                      className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-[#D97706]/30 bg-[#FFFBEB] px-2.5 py-2.5 text-xs font-semibold text-[#B45309] hover:bg-[#FEF3C7] transition-colors cursor-pointer"
                     >
-                      {copy.rateGood}
+                      <span>{copy.rateGood}</span>
+                      <kbd className="hidden sm:inline-block rounded bg-[#D97706]/15 px-1.5 py-0.5 font-mono text-[10px]">
+                        2
+                      </kbd>
                     </button>
                     <button
                       type="button"
                       onClick={() => handleRate('easy')}
-                      className="min-h-[42px] rounded-xl border border-[#047857]/30 bg-[#ECFDF5] px-2.5 py-2.5 text-xs font-semibold text-[#047857] hover:bg-[#D1FAE5] transition-colors cursor-pointer"
+                      className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-[#047857]/30 bg-[#ECFDF5] px-2.5 py-2.5 text-xs font-semibold text-[#047857] hover:bg-[#D1FAE5] transition-colors cursor-pointer"
                     >
-                      {copy.rateEasy}
+                      <span>{copy.rateEasy}</span>
+                      <kbd className="hidden sm:inline-block rounded bg-[#047857]/15 px-1.5 py-0.5 font-mono text-[10px]">
+                        3
+                      </kbd>
                     </button>
                   </div>
                 </div>
