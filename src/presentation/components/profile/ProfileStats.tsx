@@ -54,6 +54,7 @@ interface ProfileStatsProps {
   onUpdateDailyGoal: (minutes: DailyGoalMinutes) => void;
   onSelectLanguageCurriculum: (lang: LangCode) => void;
   onResetDemo: () => void;
+  onExitDemo: () => void;
   onOpenAuth: () => void;
   onSignOut: () => void;
 }
@@ -131,6 +132,7 @@ export function ProfileStats({
   onUpdateDailyGoal,
   onSelectLanguageCurriculum,
   onResetDemo,
+  onExitDemo,
   onOpenAuth,
   onSignOut,
 }: ProfileStatsProps) {
@@ -227,14 +229,24 @@ export function ProfileStats({
               <span>{UI_COPY[uiLang].nav.signOut}</span>
             </button>
           ) : (
-            <button
-              type="button"
-              onClick={onOpenAuth}
-              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg bg-[#0F766E] px-4 py-2 text-xs font-semibold text-white hover:bg-[#115E59] transition-colors cursor-pointer"
-            >
-              <LogIn className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>{copy.connectAccount}</span>
-            </button>
+            <>
+              <button
+                type="button"
+                onClick={onExitDemo}
+                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[#E7E5E0] bg-white px-4 py-2 text-xs font-semibold text-[#4B5563] hover:border-[#0F766E] hover:text-[#111827] transition-colors whitespace-nowrap cursor-pointer"
+              >
+                <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>{UI_COPY[uiLang].nav.exitDemoFull}</span>
+              </button>
+              <button
+                type="button"
+                onClick={onOpenAuth}
+                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg bg-[#0F766E] px-4 py-2 text-xs font-semibold text-white hover:bg-[#115E59] transition-colors whitespace-nowrap cursor-pointer"
+              >
+                <LogIn className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>{copy.connectAccount}</span>
+              </button>
+            </>
           )}
         </div>
       </div>

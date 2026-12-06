@@ -117,7 +117,7 @@ export default function App() {
   const handleNavigateTab = useCallback(
     (tab: AppTab, options?: { openReview?: boolean; openDailyGoal?: boolean }) => {
       setActiveTab(tab);
-      if (tab !== 'learn') setActiveUnit(null);
+      setActiveUnit(null);
       if (tab !== 'practice') setActiveRoom(null);
       if (options?.openReview) {
         setNotebookReviewTrigger((prev) => prev + 1);
@@ -147,6 +147,25 @@ export default function App() {
       uiLang === 'tr'
         ? 'Çalışma alanın hazır — ilerlemen bu cihazda otomatik olarak kaydedilir.'
         : 'Your workspace is ready — progress is saved automatically on this device.'
+    );
+  }, [uiLang]);
+
+  const handleExitDemo = useCallback(() => {
+    setActiveUnit(null);
+    setActiveRoom(null);
+    setInApp(false);
+    if (typeof window !== 'undefined') {
+      const url = new URL(window.location.href);
+      if (url.searchParams.has('autostart')) {
+        url.searchParams.delete('autostart');
+        window.history.replaceState({}, '', url.toString());
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    toast.info(
+      uiLang === 'tr'
+        ? 'Tanıtım sayfasına dönüldü — misafir ilerlemen bu cihazda saklanıyor.'
+        : 'Returned to the landing page — your guest progress stays saved on this device.'
     );
   }, [uiLang]);
 
@@ -241,6 +260,7 @@ export default function App() {
             user={workspace.user}
             onSelectTargetLang={handleUpdateGoal}
             onOpenProfile={() => handleNavigateTab('profile')}
+            onExitDemo={handleExitDemo}
           />
 
           <main
@@ -382,6 +402,7 @@ export default function App() {
                     setActiveTab('learn');
                   }}
                   onResetDemo={handleResetDemo}
+                  onExitDemo={handleExitDemo}
                   onOpenAuth={() => setAuthModalOpen(true)}
                   onSignOut={handleSignOut}
                 />
