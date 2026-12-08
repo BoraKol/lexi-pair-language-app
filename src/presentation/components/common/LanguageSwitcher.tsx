@@ -14,25 +14,28 @@ export const LanguageSwitcher = memo(function LanguageSwitcher({
     <div
       role="group"
       aria-label={uiLang === 'tr' ? 'Arayüz dili' : 'Interface language'}
-      className="flex items-center text-xs font-semibold text-[#4B5563] shrink-0"
+      className="inline-flex h-9 sm:h-8 items-center rounded-lg border border-[#E7E5E0] bg-white p-0.5 text-[11px] font-semibold text-[#4B5563] shrink-0"
     >
       <button
         type="button"
+        aria-pressed={uiLang === 'tr'}
         onClick={() => onChange('tr')}
-        className={`px-1.5 py-1.5 transition-colors whitespace-nowrap cursor-pointer ${
-          uiLang === 'tr' ? 'text-[#0F766E] underline underline-offset-4' : 'hover:text-[#111827]'
+        className={`h-full rounded-md px-2 transition-all whitespace-nowrap cursor-pointer ${
+          uiLang === 'tr'
+            ? 'bg-[#0F766E] text-white shadow-2xs'
+            : 'hover:text-[#111827]'
         }`}
       >
         TR
       </button>
-      <span aria-hidden="true" className="text-[#D1D5DB]">
-        /
-      </span>
       <button
         type="button"
+        aria-pressed={uiLang === 'en'}
         onClick={() => onChange('en')}
-        className={`px-1.5 py-1.5 transition-colors whitespace-nowrap cursor-pointer ${
-          uiLang === 'en' ? 'text-[#0F766E] underline underline-offset-4' : 'hover:text-[#111827]'
+        className={`h-full rounded-md px-2 transition-all whitespace-nowrap cursor-pointer ${
+          uiLang === 'en'
+            ? 'bg-[#0F766E] text-white shadow-2xs'
+            : 'hover:text-[#111827]'
         }`}
       >
         EN

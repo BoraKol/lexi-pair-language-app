@@ -93,13 +93,19 @@ export function LandingPage({
         </div>
       </header>
 
-      <main id="top">
-        <section className="mx-auto max-w-6xl px-4 pt-10 pb-14 sm:px-8 lg:pt-16 lg:pb-20">
+      <main id="top" className="relative">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 h-[440px] bg-[radial-gradient(ellipse_70%_60%_at_20%_0%,rgba(15,118,110,0.08),transparent_70%),radial-gradient(ellipse_55%_50%_at_85%_10%,rgba(217,119,6,0.06),transparent_68%)]"
+        />
+
+        <section className="relative mx-auto max-w-6xl px-4 pt-10 pb-14 sm:px-8 lg:pt-16 lg:pb-20">
           <div className="grid grid-cols-1 gap-10 lg:gap-12 lg:grid-cols-12 lg:items-stretch">
             <div className="flex flex-col justify-between lg:col-span-6">
               <div>
-                <p className="text-xs font-semibold tracking-wide text-[#0F766E]">
-                  {copy.landing.kicker}
+                <p className="inline-flex items-center gap-2 rounded-full border border-[#0F766E]/20 bg-[#ECFDF5]/80 px-3 py-1 text-xs font-semibold tracking-wide text-[#0F766E]">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#10B981]" aria-hidden="true" />
+                  <span>{copy.landing.kicker}</span>
                 </p>
 
                 <h1 className="mt-4 font-serif text-3xl sm:text-4xl lg:text-5xl font-semibold leading-[1.12] tracking-tight text-[#111827]">
@@ -352,21 +358,21 @@ export function LandingPage({
             {copy.landing.howTitle}
           </h2>
           <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-3">
-            <div className="studio-card rounded-2xl border border-[#E7E5E0] bg-white p-6">
+            <div className="studio-card rounded-2xl border border-[#E7E5E0] bg-white p-6 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#0F766E]/35">
               <div className="mb-4 inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#E7E5E0] bg-[#FAF9F6] text-[#0F766E]">
                 <BookOpen className="h-5 w-5" aria-hidden="true" />
               </div>
               <h3 className="text-base font-semibold text-[#111827]">{copy.landing.step1Title}</h3>
               <p className="mt-2 text-sm leading-relaxed text-[#4B5563]">{copy.landing.step1Desc}</p>
             </div>
-            <div className="studio-card rounded-2xl border border-[#E7E5E0] bg-white p-6">
+            <div className="studio-card rounded-2xl border border-[#E7E5E0] bg-white p-6 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#0F766E]/35">
               <div className="mb-4 inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#E7E5E0] bg-[#FAF9F6] text-[#0F766E]">
                 <MessageSquareText className="h-5 w-5" aria-hidden="true" />
               </div>
               <h3 className="text-base font-semibold text-[#111827]">{copy.landing.step2Title}</h3>
               <p className="mt-2 text-sm leading-relaxed text-[#4B5563]">{copy.landing.step2Desc}</p>
             </div>
-            <div className="studio-card rounded-2xl border border-[#E7E5E0] bg-white p-6">
+            <div className="studio-card rounded-2xl border border-[#E7E5E0] bg-white p-6 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#0F766E]/35">
               <div className="mb-4 inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#E7E5E0] bg-[#FAF9F6] text-[#0F766E]">
                 <BookMarked className="h-5 w-5" aria-hidden="true" />
               </div>

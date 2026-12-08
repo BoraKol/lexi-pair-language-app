@@ -78,7 +78,7 @@ export function RetentionRateChart({ notes, uiLang }: RetentionRateChartProps) {
   return (
     <div
       data-testid="notebook-retention-card"
-      className="flex flex-col justify-between rounded-2xl border border-[#E7E5E0] bg-white p-5"
+      className="studio-card flex flex-col justify-between rounded-2xl border border-[#E7E5E0] bg-white p-5"
     >
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">

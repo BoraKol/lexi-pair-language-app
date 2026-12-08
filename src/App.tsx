@@ -53,9 +53,19 @@ function ViewFallback() {
     <div
       role="status"
       aria-live="polite"
-      className="flex min-h-[260px] items-center justify-center rounded-2xl border border-[#E7E5E0] bg-white p-8"
+      aria-label="Loading view"
+      className="space-y-6 animate-pulse"
     >
-      <div className="h-6 w-6 animate-spin rounded-full border-2 border-[#0F766E] border-t-transparent" />
+      <div className="border-b border-[#E7E5E0] pb-6 space-y-2.5">
+        <div className="h-3 w-28 rounded-full bg-[#E7E5E0]" />
+        <div className="h-8 w-64 rounded-lg bg-[#E7E5E0]" />
+        <div className="h-4 w-96 max-w-full rounded-md bg-[#E7E5E0]/75" />
+      </div>
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <div className="h-36 rounded-2xl border border-[#E7E5E0] bg-white p-5" />
+        <div className="h-36 rounded-2xl border border-[#E7E5E0] bg-white p-5" />
+      </div>
+      <div className="h-52 rounded-2xl border border-[#E7E5E0] bg-white p-5" />
     </div>
   );
 }
@@ -73,7 +83,13 @@ export default function App() {
 
   const [activeTab, setActiveTab] = useState<AppTab>('learn');
   const [authModalOpen, setAuthModalOpen] = useState(false);
+  const [authModalMounted, setAuthModalMounted] = useState(false);
   const [notebookReviewTrigger, setNotebookReviewTrigger] = useState(0);
+
+  const openAuthModal = useCallback(() => {
+    setAuthModalMounted(true);
+    setAuthModalOpen(true);
+  }, []);
   const [dailyGoalModalTrigger, setDailyGoalModalTrigger] = useState(0);
   const [activeUnit, setActiveUnit] = useState<Unit | null>(null);
   const [activeRoom, setActiveRoom] = useState<{
@@ -227,7 +243,7 @@ export default function App() {
           level={workspace.user.level}
           goal={workspace.user.goal}
           onUpdateSetup={handleUpdateGoal}
-          onOpenAuth={() => setAuthModalOpen(true)}
+          onOpenAuth={openAuthModal}
           onStartDemo={handleStartDemo}
         />
       ) : (
@@ -252,7 +268,7 @@ export default function App() {
             onChangeUiLang={setUiLang}
             onNavigateTab={handleNavigateTab}
             onUpdateGoal={handleUpdateGoal}
-            onOpenAuth={() => setAuthModalOpen(true)}
+            onOpenAuth={openAuthModal}
           />
 
           <TargetLanguageBar
@@ -403,7 +419,7 @@ export default function App() {
                   }}
                   onResetDemo={handleResetDemo}
                   onExitDemo={handleExitDemo}
-                  onOpenAuth={() => setAuthModalOpen(true)}
+                  onOpenAuth={openAuthModal}
                   onSignOut={handleSignOut}
                 />
               )}
@@ -427,7 +443,7 @@ export default function App() {
         onDismiss={workspace.dismissCelebration}
       />
 
-      {authModalOpen && (
+      {authModalMounted && (
         <Suspense fallback={null}>
           <AuthModal
             isOpen={authModalOpen}

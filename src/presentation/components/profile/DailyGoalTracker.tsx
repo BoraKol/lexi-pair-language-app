@@ -1,5 +1,6 @@
 import { motion, useReducedMotion } from 'motion/react';
 import { Check, CheckCircle2 } from 'lucide-react';
+import { EASE_OUT_EXPO } from '../../../domain/constants/language';
 import type { DailyGoalMinutes, StudyActivityEntry, UiLang } from '../../../domain/types/language';
 import {
   DAILY_GOAL_OPTIONS,
@@ -13,8 +14,6 @@ interface DailyGoalTrackerProps {
   studyLog: StudyActivityEntry[];
   onSelectGoal: (minutes: DailyGoalMinutes) => void;
 }
-
-const EASE_OUT_EXPO: [number, number, number, number] = [0.16, 1, 0.3, 1];
 
 export function DailyGoalTracker({
   uiLang,
@@ -46,7 +45,7 @@ export function DailyGoalTracker({
     <section
       data-testid="daily-goal-tracker"
       aria-labelledby="daily-goal-tracker-heading"
-      className="rounded-2xl border border-[#E7E5E0] bg-white p-5 sm:p-6"
+      className="studio-card rounded-2xl border border-[#E7E5E0] bg-white p-5 sm:p-6"
     >
       <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
         {/* Left Zone: Circular Progress Indicator + Today's Progress Summary */}
@@ -96,7 +95,7 @@ export function DailyGoalTracker({
                 animate={{ strokeDashoffset: dashOffset }}
                 transition={{
                   duration: reducedMotion ? 0.01 : 0.65,
-                  ease: EASE_OUT_EXPO,
+                  ease: [...EASE_OUT_EXPO],
                 }}
               />
             </svg>

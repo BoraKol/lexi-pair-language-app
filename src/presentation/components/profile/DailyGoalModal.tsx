@@ -65,7 +65,7 @@ function DailyGoalModalDialog({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 8, scale: 0.985 }}
             transition={{ duration: reducedMotion ? 0.01 : 0.24, ease: [...EASE_OUT_EXPO] }}
-            className="relative z-10 w-full max-w-md max-h-[90dvh] overflow-y-auto rounded-2xl border border-[#E7E5E0] bg-white p-5 sm:p-6 shadow-xl"
+            className="studio-scroll relative z-10 w-full max-w-md max-h-[90dvh] overflow-y-auto rounded-2xl border border-[#E7E5E0] bg-white p-5 sm:p-6 shadow-2xl"
           >
             <div className="flex items-start justify-between gap-4 border-b border-[#E7E5E0] pb-4">
               <div className="flex items-start gap-3">

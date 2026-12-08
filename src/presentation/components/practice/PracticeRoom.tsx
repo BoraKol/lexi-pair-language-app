@@ -495,7 +495,7 @@ export function PracticeRoom({
         </div>
       </div>
 
-      <div className="rounded-2xl border border-[#E7E5E0] bg-white p-4 sm:p-5">
+      <div className="studio-card rounded-2xl border border-[#E7E5E0] bg-white p-4 sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <p className="text-xs font-semibold text-[#D97706]">
@@ -564,6 +564,14 @@ export function PracticeRoom({
             );
           })}
         </div>
+
+        {missionProgress.messageCount === 0 && (
+          <p className="mt-2.5 text-[11px] text-[#6B7280]">
+            {uiLang === 'tr'
+              ? 'İpucu: Yukarıdaki hedef kalıplara tıklayarak mesaj kutusuna hızlıca ekleyebilirsin.'
+              : 'Tip: Tap any target phrase above to insert it directly into your message draft.'}
+          </p>
+        )}
 
         {mode === 'realtime' && (
           <p className="mt-3 border-t border-[#E7E5E0] pt-2.5 text-[11px] text-[#4B5563]">

@@ -261,7 +261,7 @@ export function UnitPlayer({
 
       {step === 0 && (
         <div className="space-y-8">
-          <article className="rounded-2xl border border-[#E7E5E0] bg-white p-5 sm:p-7">
+          <article className="studio-card rounded-2xl border border-[#E7E5E0] bg-white p-5 sm:p-7">
             <p className="text-xs font-semibold text-[#D97706]">
               {uiLang === 'tr' ? 'Gramer Kartı' : 'Grammar Brief'}
             </p>
@@ -318,7 +318,7 @@ export function UnitPlayer({
                 return (
                   <div
                     key={item.id}
-                    className="flex flex-col justify-between rounded-2xl border border-[#E7E5E0] bg-white p-5"
+                    className="studio-card flex flex-col justify-between rounded-2xl border border-[#E7E5E0] bg-white p-5 transition-colors hover:border-[#0F766E]/35"
                   >
                     <div>
                       <div className="min-w-0">
@@ -396,7 +396,7 @@ export function UnitPlayer({
 
       {step === 1 && (
         <div className="space-y-6">
-          <div className="rounded-2xl border border-[#E7E5E0] bg-white p-5 sm:p-7">
+          <div className="studio-card rounded-2xl border border-[#E7E5E0] bg-white p-5 sm:p-7">
             <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#E7E5E0] pb-4">
               <div>
                 <p className="text-xs font-semibold text-[#0F766E]">
@@ -489,7 +489,7 @@ export function UnitPlayer({
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -8 }}
                 transition={{ duration: 0.18, ease: [...EASE_OUT_EXPO] }}
-                className="rounded-2xl border border-[#E7E5E0] bg-white p-5 sm:p-7"
+                className="studio-card rounded-2xl border border-[#E7E5E0] bg-white p-5 sm:p-7"
               >
                 <div className="flex items-center justify-between text-xs font-semibold text-[#4B5563] tabular-nums">
                   <span className="text-[#D97706]">
@@ -529,12 +529,21 @@ export function UnitPlayer({
                   onSubmitBlankEnter={quiz.checkAnswer}
                 />
 
-                <div className="mt-6 flex justify-end">
+                <div className="mt-6 flex items-center justify-between gap-3">
+                  <span className="hidden sm:inline text-[11px] text-[#6B7280]">
+                    {quiz.checked
+                      ? copy.quizRefreshEnterHint
+                      : quiz.currentQuestion.type === 'multiple-choice'
+                        ? uiLang === 'tr'
+                          ? 'Kısayol: 1–4 ile seç'
+                          : 'Shortcut: press 1–4 to pick'
+                        : ''}
+                  </span>
                   {!quiz.checked ? (
                     <button
                       type="button"
                       onClick={quiz.checkAnswer}
-                      className="min-h-[44px] rounded-lg bg-[#0F766E] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#115E59] transition-colors cursor-pointer"
+                      className="ml-auto min-h-[44px] rounded-xl bg-[#0F766E] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#115E59] transition-colors cursor-pointer"
                     >
                       {copy.checkAnswer}
                     </button>
@@ -542,7 +551,7 @@ export function UnitPlayer({
                     <button
                       type="button"
                       onClick={quiz.nextQuestion}
-                      className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-[#0F766E] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#115E59] transition-colors cursor-pointer"
+                      className="ml-auto inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#0F766E] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#115E59] transition-colors cursor-pointer"
                     >
                       <span>
                         {quiz.qIndex + 1 >= unit.quiz.length ? copy.finishQuiz : copy.nextQuestion}
@@ -569,7 +578,7 @@ export function UnitPlayer({
 
       {step === 3 && (
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-          <div className="rounded-2xl border border-[#E7E5E0] bg-white p-5 sm:p-6 lg:col-span-5 flex flex-col justify-between">
+          <div className="studio-card rounded-2xl border border-[#E7E5E0] bg-white p-5 sm:p-6 lg:col-span-5 flex flex-col justify-between">
             <div>
               <p className="text-xs font-semibold text-[#D97706]">{copy.missionBadge}</p>
               <h2 className="mt-1 font-serif text-2xl font-semibold text-[#111827]">
@@ -601,7 +610,7 @@ export function UnitPlayer({
 
           <form
             onSubmit={handleSubmitWriting}
-            className="rounded-2xl border border-[#E7E5E0] bg-white p-5 sm:p-6 lg:col-span-7"
+            className="studio-card rounded-2xl border border-[#E7E5E0] bg-white p-5 sm:p-6 lg:col-span-7"
             noValidate
           >
             <p className="text-xs font-semibold text-[#0F766E]">{copy.writingPromptTitle}</p>

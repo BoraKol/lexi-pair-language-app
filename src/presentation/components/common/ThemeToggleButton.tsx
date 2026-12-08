@@ -26,12 +26,18 @@ export const ThemeToggleButton = memo(function ThemeToggleButton({
       aria-pressed={theme === 'dark'}
       aria-label={label}
       title={label}
-      className="inline-flex h-9 w-9 sm:h-8 sm:w-8 items-center justify-center rounded-lg border border-[#E7E5E0] bg-white text-[#4B5563] hover:border-[#0F766E] hover:text-[#111827] transition-colors shrink-0 cursor-pointer"
+      className="group inline-flex h-9 w-9 sm:h-8 sm:w-8 items-center justify-center rounded-lg border border-[#E7E5E0] bg-white text-[#4B5563] hover:border-[#0F766E] hover:text-[#111827] transition-colors shrink-0 cursor-pointer"
     >
       {theme === 'dark' ? (
-        <Sun className="h-4 w-4 text-[#F59E0B]" aria-hidden="true" />
+        <Sun
+          className="h-4 w-4 text-[#F59E0B] transition-transform duration-300 group-hover:rotate-45"
+          aria-hidden="true"
+        />
       ) : (
-        <Moon className="h-4 w-4" aria-hidden="true" />
+        <Moon
+          className="h-4 w-4 transition-transform duration-300 group-hover:-rotate-12"
+          aria-hidden="true"
+        />
       )}
     </button>
   );

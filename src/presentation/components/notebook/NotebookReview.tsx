@@ -224,7 +224,7 @@ export function NotebookReview({
 
       {notes.length > 0 && (
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-          <div className="flex flex-col justify-between rounded-2xl border border-[#E7E5E0] bg-white p-5 lg:col-span-7">
+          <div className="studio-card flex flex-col justify-between rounded-2xl border border-[#E7E5E0] bg-white p-5 lg:col-span-7">
             <div>
               <div className="flex flex-wrap items-center justify-between gap-3 text-xs tabular-nums">
                 <span className="font-semibold text-[#111827]">
@@ -439,7 +439,7 @@ export function NotebookReview({
               return (
                 <article
                   key={item.id}
-                  className="flex flex-col justify-between rounded-2xl border border-[#E7E5E0] bg-white p-5"
+                  className="studio-card flex flex-col justify-between rounded-2xl border border-[#E7E5E0] bg-white p-5 transition-colors hover:border-[#0F766E]/35"
                 >
                   <div>
                     <div className="flex items-start justify-between gap-3">

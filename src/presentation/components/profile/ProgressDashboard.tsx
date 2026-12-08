@@ -136,7 +136,7 @@ export function ProgressDashboard({
   return (
     <div
       data-testid="progress-dashboard"
-      className="rounded-2xl border border-[#E7E5E0] bg-white p-5 sm:p-6"
+      className="studio-card rounded-2xl border border-[#E7E5E0] bg-white p-5 sm:p-6"
     >
       <div className="flex flex-col gap-4 border-b border-[#E7E5E0] pb-5 lg:flex-row lg:items-end lg:justify-between">
         <div>
@@ -151,10 +151,11 @@ export function ProgressDashboard({
         >
           <button
             type="button"
+            aria-pressed={selectedLang === 'all'}
             onClick={() => setSelectedLang('all')}
-            className={`rounded-md px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${
+            className={`rounded-md px-3 py-1.5 text-xs font-semibold transition-all whitespace-nowrap cursor-pointer ${
               selectedLang === 'all'
-                ? 'bg-[#0F766E] text-white'
+                ? 'bg-[#0F766E] text-white shadow-2xs'
                 : 'text-[#4B5563] hover:text-[#111827]'
             }`}
           >
@@ -164,10 +165,11 @@ export function ProgressDashboard({
             <button
               key={lang}
               type="button"
+              aria-pressed={selectedLang === lang}
               onClick={() => setSelectedLang(lang)}
-              className={`rounded-md px-2.5 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${
+              className={`rounded-md px-2.5 py-1.5 text-xs font-semibold transition-all whitespace-nowrap cursor-pointer ${
                 selectedLang === lang
-                  ? 'bg-[#0F766E] text-white'
+                  ? 'bg-[#0F766E] text-white shadow-2xs'
                   : 'text-[#4B5563] hover:text-[#111827]'
               }`}
             >

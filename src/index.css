@@ -228,7 +228,8 @@ html.dark .text-\[\#B91C1C\] {
   color: var(--tint-error-text);
 }
 
-html.dark .bg-\[\#ECFDF5\] {
+html.dark .bg-\[\#ECFDF5\],
+html.dark .bg-\[\#ECFDF5\]\/80 {
   background-color: var(--tint-success-bg);
 }
 
@@ -241,6 +242,7 @@ html.dark .bg-\[\#0F766E\]\/\[0\.04\] {
   background-color: rgba(20, 184, 166, 0.11);
 }
 
+html.dark .border-\[\#0F766E\]\/20,
 html.dark .border-\[\#0F766E\]\/25,
 html.dark .border-\[\#0F766E\]\/30,
 html.dark .border-\[\#0F766E\]\/45 {
